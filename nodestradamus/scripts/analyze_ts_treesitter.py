@@ -243,6 +243,7 @@ class PathAliasResolver:
 
         return None
 
+
 # Setup parsers
 TS_LANGUAGE = Language(ts_typescript.language_typescript())
 TSX_LANGUAGE = Language(ts_typescript.language_tsx())
@@ -313,11 +314,13 @@ def extract_imports(tree: Node) -> list[dict[str, Any]]:
                 if ident.parent and ident.parent.type != "string":
                     names.append(ident.text.decode())
 
-            imports.append({
-                "source": source,
-                "names": names,
-                "line": node.start_point[0] + 1,
-            })
+            imports.append(
+                {
+                    "source": source,
+                    "names": names,
+                    "line": node.start_point[0] + 1,
+                }
+            )
 
     # Also find require() calls
     for node in find_nodes(tree, {"call_expression"}):
@@ -327,12 +330,14 @@ def extract_imports(tree: Node) -> list[dict[str, Any]]:
             if args:
                 string_node = get_child_by_type(args, "string")
                 if string_node:
-                    imports.append({
-                        "source": extract_string_value(string_node),
-                        "names": [],
-                        "line": node.start_point[0] + 1,
-                        "type": "require",
-                    })
+                    imports.append(
+                        {
+                            "source": extract_string_value(string_node),
+                            "names": [],
+                            "line": node.start_point[0] + 1,
+                            "type": "require",
+                        }
+                    )
 
     return imports
 
@@ -347,11 +352,13 @@ def extract_exports(tree: Node) -> list[dict[str, Any]]:
             if child.type == "function_declaration":
                 name_node = get_child_by_field(child, "name")
                 if name_node:
-                    exports.append({
-                        "name": name_node.text.decode(),
-                        "type": "function",
-                        "line": child.start_point[0] + 1,
-                    })
+                    exports.append(
+                        {
+                            "name": name_node.text.decode(),
+                            "type": "function",
+                            "line": child.start_point[0] + 1,
+                        }
+                    )
             elif child.type == "class_declaration":
                 name_node = get_child_by_field(child, "name")
                 extends_clause = get_child_by_type(child, "extends_clause")
@@ -362,12 +369,14 @@ def extract_exports(tree: Node) -> list[dict[str, Any]]:
                         extends_name = extends_ident.text.decode()
 
                 if name_node:
-                    exports.append({
-                        "name": name_node.text.decode(),
-                        "type": "class",
-                        "line": child.start_point[0] + 1,
-                        "extends": extends_name,
-                    })
+                    exports.append(
+                        {
+                            "name": name_node.text.decode(),
+                            "type": "class",
+                            "line": child.start_point[0] + 1,
+                            "extends": extends_name,
+                        }
+                    )
             elif child.type == "lexical_declaration":
                 # const/let exports (including arrow functions)
                 for decl in find_nodes(child, {"variable_declarator"}):
@@ -379,11 +388,13 @@ def extract_exports(tree: Node) -> list[dict[str, Any]]:
                         if value_node and value_node.type == "arrow_function":
                             export_type = "function"
 
-                        exports.append({
-                            "name": name_node.text.decode(),
-                            "type": export_type,
-                            "line": decl.start_point[0] + 1,
-                        })
+                        exports.append(
+                            {
+                                "name": name_node.text.decode(),
+                                "type": export_type,
+                                "line": decl.start_point[0] + 1,
+                            }
+                        )
 
     return exports
 
@@ -396,14 +407,16 @@ def extract_definitions(tree: Node, filepath: Path) -> list[dict[str, Any]]:
     for node in find_nodes(tree, {"function_declaration"}):
         name_node = get_child_by_field(node, "name")
         if name_node:
-            definitions.append({
-                "id": f"ts:{filepath}::{name_node.text.decode()}",
-                "name": name_node.text.decode(),
-                "type": "function",
-                "file": str(filepath),
-                "line": node.start_point[0] + 1,
-                "exported": node.parent and node.parent.type == "export_statement",
-            })
+            definitions.append(
+                {
+                    "id": f"ts:{filepath}::{name_node.text.decode()}",
+                    "name": name_node.text.decode(),
+                    "type": "function",
+                    "file": str(filepath),
+                    "line": node.start_point[0] + 1,
+                    "exported": node.parent and node.parent.type == "export_statement",
+                }
+            )
 
     # Arrow functions assigned to variables
     for node in find_nodes(tree, {"variable_declarator"}):
@@ -420,14 +433,16 @@ def extract_definitions(tree: Node, filepath: Path) -> list[dict[str, Any]]:
                     break
                 parent = parent.parent
 
-            definitions.append({
-                "id": f"ts:{filepath}::{name_node.text.decode()}",
-                "name": name_node.text.decode(),
-                "type": "function",
-                "file": str(filepath),
-                "line": node.start_point[0] + 1,
-                "exported": exported,
-            })
+            definitions.append(
+                {
+                    "id": f"ts:{filepath}::{name_node.text.decode()}",
+                    "name": name_node.text.decode(),
+                    "type": "function",
+                    "file": str(filepath),
+                    "line": node.start_point[0] + 1,
+                    "exported": exported,
+                }
+            )
 
     # Classes
     for node in find_nodes(tree, {"class_declaration"}):
@@ -454,15 +469,17 @@ def extract_definitions(tree: Node, filepath: Path) -> list[dict[str, Any]]:
                     extends_name = extends_ident.text.decode()
 
         if name_node:
-            definitions.append({
-                "id": f"ts:{filepath}::{name_node.text.decode()}",
-                "name": name_node.text.decode(),
-                "type": "class",
-                "file": str(filepath),
-                "line": node.start_point[0] + 1,
-                "extends": extends_name,
-                "exported": node.parent and node.parent.type == "export_statement",
-            })
+            definitions.append(
+                {
+                    "id": f"ts:{filepath}::{name_node.text.decode()}",
+                    "name": name_node.text.decode(),
+                    "type": "class",
+                    "file": str(filepath),
+                    "line": node.start_point[0] + 1,
+                    "extends": extends_name,
+                    "exported": node.parent and node.parent.type == "export_statement",
+                }
+            )
 
     # Methods inside classes
     for node in find_nodes(tree, {"method_definition"}):
@@ -482,13 +499,15 @@ def extract_definitions(tree: Node, filepath: Path) -> list[dict[str, Any]]:
             method_name = name_node.text.decode()
             full_name = f"{class_name}.{method_name}" if class_name else method_name
 
-            definitions.append({
-                "id": f"ts:{filepath}::{full_name}",
-                "name": full_name,
-                "type": "method",
-                "file": str(filepath),
-                "line": node.start_point[0] + 1,
-            })
+            definitions.append(
+                {
+                    "id": f"ts:{filepath}::{full_name}",
+                    "name": full_name,
+                    "type": "method",
+                    "file": str(filepath),
+                    "line": node.start_point[0] + 1,
+                }
+            )
 
     return definitions
 
@@ -501,19 +520,23 @@ def extract_calls(tree: Node, filepath: Path) -> list[dict[str, Any]]:
         func = get_child_by_field(node, "function")
         if func:
             if func.type == "identifier":
-                calls.append({
-                    "name": func.text.decode(),
-                    "line": node.start_point[0] + 1,
-                })
+                calls.append(
+                    {
+                        "name": func.text.decode(),
+                        "line": node.start_point[0] + 1,
+                    }
+                )
             elif func.type == "member_expression":
                 # obj.method() calls
                 prop = get_child_by_field(func, "property")
                 if prop:
-                    calls.append({
-                        "name": prop.text.decode(),
-                        "line": node.start_point[0] + 1,
-                        "member_access": True,
-                    })
+                    calls.append(
+                        {
+                            "name": prop.text.decode(),
+                            "line": node.start_point[0] + 1,
+                            "member_access": True,
+                        }
+                    )
 
     return calls
 
@@ -634,19 +657,23 @@ def analyze_file(
             continue
 
         # Symbol -> File (for "what file is this symbol in?")
-        edges.append({
-            "from": defn["id"],
-            "to": file_node_id,
-            "type": "defined_in",
-            "resolved": True,
-        })
+        edges.append(
+            {
+                "from": defn["id"],
+                "to": file_node_id,
+                "type": "defined_in",
+                "resolved": True,
+            }
+        )
         # File -> Symbol (for traversing from file to its contents)
-        edges.append({
-            "from": file_node_id,
-            "to": defn["id"],
-            "type": "contains",
-            "resolved": True,
-        })
+        edges.append(
+            {
+                "from": file_node_id,
+                "to": defn["id"],
+                "type": "contains",
+                "resolved": True,
+            }
+        )
 
     for imp in imports:
         resolved = resolve_import_path(imp["source"], filepath, base_dir, alias_resolver)
@@ -656,32 +683,38 @@ def analyze_file(
             target_file = f"ts:{resolved}"
 
             # Create file-level import edge
-            edges.append({
-                "from": file_node_id,
-                "to": target_file,
-                "type": "imports",
-                "resolved": True,
-                "names": imported_names,
-            })
+            edges.append(
+                {
+                    "from": file_node_id,
+                    "to": target_file,
+                    "type": "imports",
+                    "resolved": True,
+                    "names": imported_names,
+                }
+            )
 
             # Also create symbol-level import edges for named imports
             # This connects the importing file to the specific symbols it imports
             for name in imported_names:
-                edges.append({
-                    "from": file_node_id,
-                    "to": f"ts:{resolved}::{name}",
-                    "type": "imports_symbol",
-                    "resolved": True,
-                })
+                edges.append(
+                    {
+                        "from": file_node_id,
+                        "to": f"ts:{resolved}::{name}",
+                        "type": "imports_symbol",
+                        "resolved": True,
+                    }
+                )
         else:
             # External/unresolved import - just create file-level edge
-            edges.append({
-                "from": file_node_id,
-                "to": imp["source"],
-                "type": "imports",
-                "resolved": False,
-                "names": imported_names,
-            })
+            edges.append(
+                {
+                    "from": file_node_id,
+                    "to": imp["source"],
+                    "type": "imports",
+                    "resolved": False,
+                    "names": imported_names,
+                }
+            )
 
     return {
         "definitions": definitions,
@@ -775,12 +808,14 @@ def analyze_directory(directory: Path) -> dict[str, Any]:
     for node in nodes:
         if node["type"] == "class" and node.get("extends"):
             parent = node["extends"]
-            edges.append({
-                "from": node["id"],
-                "to": defined_classes.get(parent, parent),
-                "type": "extends",
-                "resolved": parent in defined_classes,
-            })
+            edges.append(
+                {
+                    "from": node["id"],
+                    "to": defined_classes.get(parent, parent),
+                    "type": "extends",
+                    "resolved": parent in defined_classes,
+                }
+            )
 
     return {
         "nodes": nodes,

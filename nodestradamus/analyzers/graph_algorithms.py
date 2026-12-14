@@ -195,16 +195,18 @@ def community_metagraph(
         total_coupling = afferent + efferent
         instability = efferent / total_coupling if total_coupling > 0 else 0.0
 
-        community_metrics.append({
-            "module_id": idx,
-            "size": len(community),
-            "internal_edges": internal,
-            "external_edges": external,
-            "cohesion": round(cohesion, 4),
-            "afferent_coupling": afferent,
-            "efferent_coupling": efferent,
-            "instability": round(instability, 4),
-        })
+        community_metrics.append(
+            {
+                "module_id": idx,
+                "size": len(community),
+                "internal_edges": internal,
+                "external_edges": external,
+                "cohesion": round(cohesion, 4),
+                "afferent_coupling": afferent,
+                "efferent_coupling": efferent,
+                "instability": round(instability, 4),
+            }
+        )
 
     # Format inter-community edges
     inter_community_edges = [
@@ -447,12 +449,14 @@ def hierarchical_view(
     # Build aggregated nodes
     hierarchy_nodes = []
     for hierarchy_id, children in hierarchy_children.items():
-        hierarchy_nodes.append({
-            "id": hierarchy_id,
-            "level": level,
-            "child_count": len(children),
-            "children": children[:10],  # Limit for display
-        })
+        hierarchy_nodes.append(
+            {
+                "id": hierarchy_id,
+                "level": level,
+                "child_count": len(children),
+                "children": children[:10],  # Limit for display
+            }
+        )
 
     # Build aggregated edges
     edge_counts: dict[tuple[str, str], dict[str, int]] = {}
@@ -475,12 +479,14 @@ def hierarchical_view(
     for (source, target), type_counts in sorted(
         edge_counts.items(), key=lambda x: -sum(x[1].values())
     ):
-        hierarchy_edges.append({
-            "source": source,
-            "target": target,
-            "edge_count": sum(type_counts.values()),
-            "edge_types": type_counts,
-        })
+        hierarchy_edges.append(
+            {
+                "source": source,
+                "target": target,
+                "edge_count": sum(type_counts.values()),
+                "edge_types": type_counts,
+            }
+        )
 
     return hierarchy_nodes, hierarchy_edges
 
@@ -626,24 +632,26 @@ def validate_layers(
         # Invalid: source layer > target layer (lower depends on upper)
         if source_layer > target_layer:
             # Violation: lower layer depending on upper layer
-            violations.append({
-                "source_node": source,
-                "target_node": target,
-                "source_layer": source_layer,
-                "target_layer": target_layer,
-                "source_layer_name": (
-                    layer_names[source_layer]
-                    if layer_names and source_layer < len(layer_names)
-                    else f"layer_{source_layer}"
-                ),
-                "target_layer_name": (
-                    layer_names[target_layer]
-                    if layer_names and target_layer < len(layer_names)
-                    else f"layer_{target_layer}"
-                ),
-                "edge_type": attrs.get("type", "unknown"),
-                "severity": "error",
-            })
+            violations.append(
+                {
+                    "source_node": source,
+                    "target_node": target,
+                    "source_layer": source_layer,
+                    "target_layer": target_layer,
+                    "source_layer_name": (
+                        layer_names[source_layer]
+                        if layer_names and source_layer < len(layer_names)
+                        else f"layer_{source_layer}"
+                    ),
+                    "target_layer_name": (
+                        layer_names[target_layer]
+                        if layer_names and target_layer < len(layer_names)
+                        else f"layer_{target_layer}"
+                    ),
+                    "edge_type": attrs.get("type", "unknown"),
+                    "severity": "error",
+                }
+            )
         elif source_layer == target_layer:
             # Same-layer dependency - valid but worth noting
             valid_count += 1
@@ -763,9 +771,7 @@ def sampled_betweenness(
         return {}
 
     if _HAS_RUST:
-        return _rust.sampled_betweenness(
-            _edges_from_graph(G), sample_size, seed, normalized
-        )
+        return _rust.sampled_betweenness(_edges_from_graph(G), sample_size, seed, normalized)
 
     # NetworkX fallback: use k parameter for approximation
     n = G.number_of_nodes()
@@ -802,10 +808,7 @@ def batch_ancestors(
         return _rust.batch_ancestors(_edges_from_graph(G), targets, max_depth)
 
     # NetworkX fallback: call ancestors_at_depth for each target
-    return {
-        target: ancestors_at_depth(G, target, max_depth)
-        for target in targets
-    }
+    return {target: ancestors_at_depth(G, target, max_depth) for target in targets}
 
 
 def batch_descendants(
@@ -833,10 +836,7 @@ def batch_descendants(
         return _rust.batch_descendants(_edges_from_graph(G), sources, max_depth)
 
     # NetworkX fallback: call descendants_at_depth for each source
-    return {
-        source: descendants_at_depth(G, source, max_depth)
-        for source in sources
-    }
+    return {source: descendants_at_depth(G, source, max_depth) for source in sources}
 
 
 def extract_subgraph(
@@ -908,9 +908,7 @@ def extract_subgraph(
 
     # Collect edges where both endpoints are in relevant_nodes
     subgraph_edges = [
-        (str(u), str(v))
-        for u, v in G.edges()
-        if u in relevant_nodes and v in relevant_nodes
+        (str(u), str(v)) for u, v in G.edges() if u in relevant_nodes and v in relevant_nodes
     ]
 
     return list(relevant_nodes), subgraph_edges
@@ -1004,8 +1002,7 @@ class LazyEmbeddingGraph:
 
         # Find nodes matching scope
         matching_nodes = [
-            node for node in G.nodes()
-            if str(node).startswith(scope) or scope in str(node)
+            node for node in G.nodes() if str(node).startswith(scope) or scope in str(node)
         ]
 
         if not matching_nodes:

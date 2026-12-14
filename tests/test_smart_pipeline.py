@@ -226,10 +226,7 @@ class TestProjectScoutIntegration:
         scout_result = project_scout(sample_scoped_project)
 
         # Filter to actual file paths
-        file_entries = [
-            ep for ep in scout_result.entry_points
-            if not ep.startswith("[script:")
-        ]
+        file_entries = [ep for ep in scout_result.entry_points if not ep.startswith("[script:")]
 
         graph = analyze_deps(
             sample_scoped_project,

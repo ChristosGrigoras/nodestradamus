@@ -136,9 +136,7 @@ def _check_file_references(body: str, rules_dir: Path, base_dir: Path) -> list[s
     return errors
 
 
-def _validate_rule_file(
-    filepath: Path, rules_dir: Path, base_dir: Path
-) -> dict[str, Any]:
+def _validate_rule_file(filepath: Path, rules_dir: Path, base_dir: Path) -> dict[str, Any]:
     """Validate a single rule file."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -387,8 +385,7 @@ def _detect_category_conflicts(rules: list[dict[str, Any]]) -> list[dict[str, An
                                 "keywords": list(keywords2),
                             },
                             "message": (
-                                f"Both rules address {category} "
-                                "but mention different approaches"
+                                f"Both rules address {category} " "but mention different approaches"
                             ),
                         }
                     )

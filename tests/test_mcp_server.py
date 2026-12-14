@@ -119,8 +119,7 @@ class TestAnalyzers:
 
         # Check that we found some functions
         function_nodes = [
-            node for node, attrs in G.nodes(data=True)
-            if attrs.get("type") == "function"
+            node for node, attrs in G.nodes(data=True) if attrs.get("type") == "function"
         ]
         assert len(function_nodes) > 0
 
@@ -145,9 +144,7 @@ class TestAnalyzers:
         # Should NOT match main.py or utils.py due to substring matching
         assert "main.py" not in report.target
 
-    def test_get_impact_with_symbol_matches_exact_symbol(
-        self, sample_python_dir: str
-    ) -> None:
+    def test_get_impact_with_symbol_matches_exact_symbol(self, sample_python_dir: str) -> None:
         """get_impact with symbol returns exact match, not first substring."""
         from nodestradamus.analyzers.impact import get_impact
 
@@ -560,12 +557,8 @@ class TestImpactOutputImprovements:
         from nodestradamus.analyzers.impact import get_impact
 
         # Get both versions
-        report_excluded = get_impact(
-            sample_python_dir, "main.py", exclude_same_file=True
-        )
-        report_included = get_impact(
-            sample_python_dir, "main.py", exclude_same_file=False
-        )
+        report_excluded = get_impact(sample_python_dir, "main.py", exclude_same_file=True)
+        report_included = get_impact(sample_python_dir, "main.py", exclude_same_file=False)
 
         # The included version should have >= symbols (may be equal if no same-file deps)
         total_excluded = len(report_excluded.upstream) + len(report_excluded.downstream)

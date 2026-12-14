@@ -31,7 +31,7 @@ class TestValidateRulesMCP:
         rules_dir = temp_dir / ".cursor" / "rules"
         rules_dir.mkdir(parents=True)
 
-        (rules_dir / "100-python.mdc").write_text('''---
+        (rules_dir / "100-python.mdc").write_text("""---
 description: Python rules
 globs: "**/*.py"
 ---
@@ -41,7 +41,7 @@ globs: "**/*.py"
 Use snake_case for all function and variable names.
 Use PascalCase for class names.
 Add docstrings to all public functions and classes.
-''')
+""")
 
         result = await handle_validate_rules({"repo_path": str(temp_dir)})
         data = json.loads(result)
@@ -74,13 +74,13 @@ Add docstrings to all public functions and classes.
         rules_dir.mkdir(parents=True)
 
         for name in ["100-python.mdc", "100-javascript.mdc"]:
-            (rules_dir / name).write_text('''---
+            (rules_dir / name).write_text("""---
 description: Test
 globs: "**/*"
 ---
 
 # Test Rule
-''')
+""")
 
         result = await handle_validate_rules({"repo_path": str(temp_dir)})
         data = json.loads(result)
@@ -97,7 +97,7 @@ globs: "**/*"
         custom_dir = temp_dir / "my-rules"
         custom_dir.mkdir()
 
-        (custom_dir / "100-custom.mdc").write_text('''---
+        (custom_dir / "100-custom.mdc").write_text("""---
 description: Custom rules
 globs: "**/*"
 ---
@@ -106,12 +106,14 @@ globs: "**/*"
 
 These are my custom rules for the project.
 Follow consistent naming conventions and add proper documentation.
-''')
+""")
 
-        result = await handle_validate_rules({
-            "repo_path": str(temp_dir),
-            "custom_rules_path": str(custom_dir),
-        })
+        result = await handle_validate_rules(
+            {
+                "repo_path": str(temp_dir),
+                "custom_rules_path": str(custom_dir),
+            }
+        )
         data = json.loads(result)
 
         assert data["total_files"] == 1
@@ -156,7 +158,7 @@ class TestDetectRuleConflictsMCP:
         rules_dir = temp_dir / ".cursor" / "rules"
         rules_dir.mkdir(parents=True)
 
-        (rules_dir / "100-python.mdc").write_text('''---
+        (rules_dir / "100-python.mdc").write_text("""---
 description: Python naming
 globs: "**/*.py"
 ---
@@ -164,9 +166,9 @@ globs: "**/*.py"
 # Python
 
 Use snake_case for functions.
-''')
+""")
 
-        (rules_dir / "101-testing.mdc").write_text('''---
+        (rules_dir / "101-testing.mdc").write_text("""---
 description: Testing
 globs: "**/*.py"
 ---
@@ -174,7 +176,7 @@ globs: "**/*.py"
 # Testing
 
 Use pytest for all tests.
-''')
+""")
 
         result = await handle_detect_conflicts({"repo_path": str(temp_dir)})
         data = json.loads(result)
@@ -189,7 +191,7 @@ Use pytest for all tests.
         rules_dir = temp_dir / ".cursor" / "rules"
         rules_dir.mkdir(parents=True)
 
-        (rules_dir / "100-python.mdc").write_text('''---
+        (rules_dir / "100-python.mdc").write_text("""---
 description: Python naming
 globs: "**/*"
 ---
@@ -197,9 +199,9 @@ globs: "**/*"
 # Python
 
 Use snake_case for all functions.
-''')
+""")
 
-        (rules_dir / "101-js.mdc").write_text('''---
+        (rules_dir / "101-js.mdc").write_text("""---
 description: JS naming
 globs: "**/*"
 ---
@@ -207,7 +209,7 @@ globs: "**/*"
 # JavaScript
 
 Use camelCase for all functions.
-''')
+""")
 
         result = await handle_detect_conflicts({"repo_path": str(temp_dir)})
         data = json.loads(result)
@@ -224,7 +226,7 @@ Use camelCase for all functions.
 
         # Use different keywords that would conflict if globs overlapped
         # but naming_convention category conflict checks globs
-        (rules_dir / "100-python.mdc").write_text('''---
+        (rules_dir / "100-python.mdc").write_text("""---
 description: Python documentation
 globs: "*.py"
 ---
@@ -232,9 +234,9 @@ globs: "*.py"
 # Python Documentation
 
 Always add Google style docstrings.
-''')
+""")
 
-        (rules_dir / "101-js.mdc").write_text('''---
+        (rules_dir / "101-js.mdc").write_text("""---
 description: JS documentation
 globs: "*.js"
 ---
@@ -242,16 +244,14 @@ globs: "*.js"
 # JavaScript Documentation
 
 Always add JSDoc comments.
-''')
+""")
 
         result = await handle_detect_conflicts({"repo_path": str(temp_dir)})
         data = json.loads(result)
 
         # Category conflicts (documentation) should be 0 due to non-overlapping globs
         # (directive conflicts don't check globs)
-        category_conflicts = [
-            c for c in data["conflicts"] if c["category"] != "directive_conflict"
-        ]
+        category_conflicts = [c for c in data["conflicts"] if c["category"] != "directive_conflict"]
         assert len(category_conflicts) == 0
 
     @pytest.mark.asyncio
@@ -265,10 +265,12 @@ Always add JSDoc comments.
         """Test handling single-file rules (AGENTS.md)."""
         (temp_dir / "AGENTS.md").write_text("# Project Rules\n\nConventions here.")
 
-        result = await handle_detect_conflicts({
-            "repo_path": str(temp_dir),
-            "rules_source": "opencode",
-        })
+        result = await handle_detect_conflicts(
+            {
+                "repo_path": str(temp_dir),
+                "rules_source": "opencode",
+            }
+        )
         data = json.loads(result)
 
         assert "message" in data

@@ -84,12 +84,18 @@ def run_benchmarks(repo_path: str, iterations: int = 3) -> dict:
     algorithms = [
         ("pagerank", lambda g: graph_algorithms.pagerank(g)),
         ("strongly_connected", lambda g: graph_algorithms.strongly_connected(g)),
-        ("ancestors_at_depth", lambda g: graph_algorithms.ancestors_at_depth(
-            g, list(g.nodes())[0] if g.nodes() else "", max_depth=3
-        )),
-        ("descendants_at_depth", lambda g: graph_algorithms.descendants_at_depth(
-            g, list(g.nodes())[0] if g.nodes() else "", max_depth=3
-        )),
+        (
+            "ancestors_at_depth",
+            lambda g: graph_algorithms.ancestors_at_depth(
+                g, list(g.nodes())[0] if g.nodes() else "", max_depth=3
+            ),
+        ),
+        (
+            "descendants_at_depth",
+            lambda g: graph_algorithms.descendants_at_depth(
+                g, list(g.nodes())[0] if g.nodes() else "", max_depth=3
+            ),
+        ),
         ("betweenness", lambda g: graph_algorithms.betweenness(g)),
     ]
 
@@ -170,7 +176,9 @@ def run_benchmarks(repo_path: str, iterations: int = 3) -> dict:
 
     # Summary
     if rust_available:
-        accelerated = [b for b in results["benchmarks"].values() if b["accelerated"] and b["speedup"]]
+        accelerated = [
+            b for b in results["benchmarks"].values() if b["accelerated"] and b["speedup"]
+        ]
         if accelerated:
             avg_speedup = sum(b["speedup"] for b in accelerated) / len(accelerated)
             print(f"Average speedup (Rust vs NetworkX): {avg_speedup:.1f}x")
@@ -181,21 +189,21 @@ def run_benchmarks(repo_path: str, iterations: int = 3) -> dict:
 
 def main() -> None:
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Benchmark graph algorithms: Rust vs NetworkX"
-    )
+    parser = argparse.ArgumentParser(description="Benchmark graph algorithms: Rust vs NetworkX")
     parser.add_argument(
         "repo_path",
         help="Path to repository to analyze",
     )
     parser.add_argument(
-        "-n", "--iterations",
+        "-n",
+        "--iterations",
         type=int,
         default=3,
         help="Number of iterations for timing (default: 3)",
     )
     parser.add_argument(
-        "-o", "--output",
+        "-o",
+        "--output",
         help="Output JSON file for results",
     )
 

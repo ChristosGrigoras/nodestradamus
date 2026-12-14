@@ -69,9 +69,11 @@ class TestFindTargetNode:
 
     def test_exact_file_match_single(self) -> None:
         """Should return single exact match."""
-        G = self._build_graph([
-            {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
-        ])
+        G = self._build_graph(
+            [
+                {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
+            ]
+        )
 
         result = _find_target_node(G, "src/utils.py", None)
 
@@ -79,10 +81,12 @@ class TestFindTargetNode:
 
     def test_exact_file_and_symbol_match(self) -> None:
         """Should return node matching both file and symbol."""
-        G = self._build_graph([
-            {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
-            {"id": "py:src/utils.py::process", "file": "src/utils.py", "name": "process"},
-        ])
+        G = self._build_graph(
+            [
+                {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
+                {"id": "py:src/utils.py::process", "file": "src/utils.py", "name": "process"},
+            ]
+        )
 
         result = _find_target_node(G, "src/utils.py", "process")
 
@@ -90,9 +94,15 @@ class TestFindTargetNode:
 
     def test_suffix_match_single(self) -> None:
         """Should return single suffix match when unambiguous."""
-        G = self._build_graph([
-            {"id": "py:src/api/handler.py::handle", "file": "src/api/handler.py", "name": "handle"},
-        ])
+        G = self._build_graph(
+            [
+                {
+                    "id": "py:src/api/handler.py::handle",
+                    "file": "src/api/handler.py",
+                    "name": "handle",
+                },
+            ]
+        )
 
         result = _find_target_node(G, "handler.py", None)
 
@@ -100,10 +110,20 @@ class TestFindTargetNode:
 
     def test_ambiguous_suffix_match_raises(self) -> None:
         """Should raise AmbiguousMatchError when multiple suffix matches."""
-        G = self._build_graph([
-            {"id": "py:src/api/request.py::Request", "file": "src/api/request.py", "name": "Request"},
-            {"id": "py:src/http/request.py::Request", "file": "src/http/request.py", "name": "Request"},
-        ])
+        G = self._build_graph(
+            [
+                {
+                    "id": "py:src/api/request.py::Request",
+                    "file": "src/api/request.py",
+                    "name": "Request",
+                },
+                {
+                    "id": "py:src/http/request.py::Request",
+                    "file": "src/http/request.py",
+                    "name": "Request",
+                },
+            ]
+        )
 
         with pytest.raises(AmbiguousMatchError) as exc_info:
             _find_target_node(G, "request.py", "Request")
@@ -116,10 +136,12 @@ class TestFindTargetNode:
 
     def test_ambiguous_suffix_without_symbol_raises(self) -> None:
         """Should raise AmbiguousMatchError for ambiguous file-only query."""
-        G = self._build_graph([
-            {"id": "py:src/utils.py::a", "file": "src/utils.py", "name": "a"},
-            {"id": "py:lib/utils.py::b", "file": "lib/utils.py", "name": "b"},
-        ])
+        G = self._build_graph(
+            [
+                {"id": "py:src/utils.py::a", "file": "src/utils.py", "name": "a"},
+                {"id": "py:lib/utils.py::b", "file": "lib/utils.py", "name": "b"},
+            ]
+        )
 
         with pytest.raises(AmbiguousMatchError) as exc_info:
             _find_target_node(G, "utils.py", None)
@@ -128,10 +150,12 @@ class TestFindTargetNode:
 
     def test_no_match_raises_with_suggestions(self) -> None:
         """Should raise NoMatchError with suggestions when no match."""
-        G = self._build_graph([
-            {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
-            {"id": "py:src/api.py::Request", "file": "src/api.py", "name": "Request"},
-        ])
+        G = self._build_graph(
+            [
+                {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
+                {"id": "py:src/api.py::Request", "file": "src/api.py", "name": "Request"},
+            ]
+        )
 
         with pytest.raises(NoMatchError) as exc_info:
             _find_target_node(G, "nonexistent.py", "SomeClass")
@@ -141,9 +165,15 @@ class TestFindTargetNode:
 
     def test_suggests_same_filename_different_directory(self) -> None:
         """Should suggest files with same name but different directory."""
-        G = self._build_graph([
-            {"id": "py:src/api/handler.py::handle", "file": "src/api/handler.py", "name": "handle"},
-        ])
+        G = self._build_graph(
+            [
+                {
+                    "id": "py:src/api/handler.py::handle",
+                    "file": "src/api/handler.py",
+                    "name": "handle",
+                },
+            ]
+        )
 
         with pytest.raises(NoMatchError) as exc_info:
             _find_target_node(G, "lib/handler.py", None)
@@ -155,9 +185,11 @@ class TestFindTargetNode:
 
     def test_suggests_same_symbol_different_file(self) -> None:
         """Should suggest same symbol from different files."""
-        G = self._build_graph([
-            {"id": "py:src/auth.py::Request", "file": "src/auth.py", "name": "Request"},
-        ])
+        G = self._build_graph(
+            [
+                {"id": "py:src/auth.py::Request", "file": "src/auth.py", "name": "Request"},
+            ]
+        )
 
         with pytest.raises(NoMatchError) as exc_info:
             _find_target_node(G, "nonexistent.py", "Request")
@@ -168,10 +200,12 @@ class TestFindTargetNode:
 
     def test_exact_match_prioritized_over_suffix(self) -> None:
         """Should prefer exact match even when suffix matches exist."""
-        G = self._build_graph([
-            {"id": "py:utils.py::helper", "file": "utils.py", "name": "helper"},
-            {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
-        ])
+        G = self._build_graph(
+            [
+                {"id": "py:utils.py::helper", "file": "utils.py", "name": "helper"},
+                {"id": "py:src/utils.py::helper", "file": "src/utils.py", "name": "helper"},
+            ]
+        )
 
         # Query for "utils.py" should match "utils.py" exactly, not "src/utils.py"
         result = _find_target_node(G, "utils.py", None)
@@ -180,10 +214,22 @@ class TestFindTargetNode:
 
     def test_multiple_symbols_same_file_no_symbol(self) -> None:
         """When no symbol specified with multiple in same file, return first."""
-        G = self._build_graph([
-            {"id": "py:src/utils.py::a", "file": "src/utils.py", "name": "a", "type": "function"},
-            {"id": "py:src/utils.py::b", "file": "src/utils.py", "name": "b", "type": "function"},
-        ])
+        G = self._build_graph(
+            [
+                {
+                    "id": "py:src/utils.py::a",
+                    "file": "src/utils.py",
+                    "name": "a",
+                    "type": "function",
+                },
+                {
+                    "id": "py:src/utils.py::b",
+                    "file": "src/utils.py",
+                    "name": "b",
+                    "type": "function",
+                },
+            ]
+        )
 
         # Should return first match, not raise error
         result = _find_target_node(G, "src/utils.py", None)
@@ -194,14 +240,8 @@ class TestFindTargetNode:
         """Should prefer module-level node when no symbol specified."""
         G = nx.DiGraph()
         # Add nodes in specific order to test preference
-        G.add_node(
-            "py:src/utils.py::helper",
-            file="src/utils.py", name="helper", type="function"
-        )
-        G.add_node(
-            "py:src/utils.py",
-            file="src/utils.py", name="utils", type="module"
-        )
+        G.add_node("py:src/utils.py::helper", file="src/utils.py", name="helper", type="function")
+        G.add_node("py:src/utils.py", file="src/utils.py", name="utils", type="module")
 
         result = _find_target_node(G, "src/utils.py", None)
 
@@ -277,6 +317,7 @@ class TestGetSemanticallyRelated:
 
             # Pre-compute embeddings
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             # Find code similar to validate_user but not in dependency graph
@@ -318,6 +359,7 @@ class TestGetSemanticallyRelated:
 ''')
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             # Exclude b.py from results (simulating it's already in graph)
@@ -353,6 +395,7 @@ def handle_post(request):
 ''')
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             results = _get_semantically_related(
@@ -393,6 +436,7 @@ def handle_post(request):
             Path(tmpdir, "b.py").write_text("def bar(): pass")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             results = _get_semantically_related(
@@ -429,10 +473,7 @@ class TestComputeFusedScore:
 
     def test_proximity_decreases_with_depth(self) -> None:
         """Deeper nodes should have lower proximity contribution."""
-        scores = [
-            compute_fused_score(similarity=0.5, depth=d)
-            for d in range(5)
-        ]
+        scores = [compute_fused_score(similarity=0.5, depth=d) for d in range(5)]
         # Scores should decrease as depth increases
         for i in range(len(scores) - 1):
             assert scores[i] > scores[i + 1]
@@ -471,6 +512,7 @@ class TestFilterIds:
             Path(tmpdir, "c.py").write_text("def handle_request(req): return req.json()")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings, find_similar_code
+
             compute_embeddings(tmpdir)
 
             # Without filter - should find all similar
@@ -502,6 +544,7 @@ class TestFilterIds:
             Path(tmpdir, "a.py").write_text("def foo(): pass")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings, find_similar_code
+
             compute_embeddings(tmpdir)
 
             results = find_similar_code(
@@ -520,6 +563,7 @@ class TestFilterIds:
             Path(tmpdir, "a.py").write_text("def foo(): pass")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings, find_similar_code
+
             compute_embeddings(tmpdir)
 
             results = find_similar_code(
@@ -559,6 +603,7 @@ class TestGetFusedMatches:
             Path(tmpdir, "validator.py").write_text("def validate(): return True")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             G = self._build_graph(
@@ -616,15 +661,32 @@ class TestGetFusedMatches:
 ''')
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             # Build graph where nearby_auth is close (depth=1) and far_auth is far (depth=3)
             G = self._build_graph(
                 [
-                    {"id": "py:auth.py::authenticate_user", "file": "auth.py", "name": "authenticate_user"},
-                    {"id": "py:nearby_auth.py::verify_credentials", "file": "nearby_auth.py", "name": "verify_credentials"},
-                    {"id": "py:far_auth.py::confirm_identity", "file": "far_auth.py", "name": "confirm_identity"},
-                    {"id": "py:unrelated.py::calculate_total", "file": "unrelated.py", "name": "calculate_total"},
+                    {
+                        "id": "py:auth.py::authenticate_user",
+                        "file": "auth.py",
+                        "name": "authenticate_user",
+                    },
+                    {
+                        "id": "py:nearby_auth.py::verify_credentials",
+                        "file": "nearby_auth.py",
+                        "name": "verify_credentials",
+                    },
+                    {
+                        "id": "py:far_auth.py::confirm_identity",
+                        "file": "far_auth.py",
+                        "name": "confirm_identity",
+                    },
+                    {
+                        "id": "py:unrelated.py::calculate_total",
+                        "file": "unrelated.py",
+                        "name": "calculate_total",
+                    },
                 ],
                 [
                     # nearby_auth is depth=1 from auth
@@ -647,7 +709,13 @@ class TestGetFusedMatches:
             )
 
             # Filter to just auth-related results
-            auth_results = [r for r in results if "auth" in r.file.lower() or "verify" in r.name.lower() or "confirm" in r.name.lower()]
+            auth_results = [
+                r
+                for r in results
+                if "auth" in r.file.lower()
+                or "verify" in r.name.lower()
+                or "confirm" in r.name.lower()
+            ]
 
             if len(auth_results) >= 2:
                 # nearby_auth should rank higher because it's both close AND similar
@@ -666,6 +734,7 @@ class TestGetFusedMatches:
             Path(tmpdir, "helper.py").write_text("def helper(): return True")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             G = self._build_graph(
@@ -697,6 +766,7 @@ class TestGetFusedMatches:
             Path(tmpdir, "isolated.py").write_text("def isolated(): pass")
 
             from nodestradamus.analyzers.embeddings import compute_embeddings
+
             compute_embeddings(tmpdir)
 
             # Graph with isolated node (no edges)

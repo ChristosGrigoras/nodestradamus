@@ -37,6 +37,7 @@ class EmbeddingResult:
     skipped_indices: list[int] = field(default_factory=list)
     skipped_reasons: list[str] = field(default_factory=list)
 
+
 # Default models
 _DEFAULT_LOCAL_MODEL = "jinaai/jina-embeddings-v2-base-code"
 _MISTRAL_MODEL = "codestral-embed"
@@ -205,8 +206,7 @@ class MistralProvider(EmbeddingProvider):
                         import httpx
                     except ImportError as e:
                         raise ImportError(
-                            "httpx is required for Mistral API. "
-                            "Install with: pip install httpx"
+                            "httpx is required for Mistral API. " "Install with: pip install httpx"
                         ) from e
                     self._client = httpx.Client(
                         timeout=60.0,
@@ -331,9 +331,10 @@ class MistralProvider(EmbeddingProvider):
             with ThreadPoolExecutor(max_workers=self._max_workers) as executor:
                 # Submit all batch jobs
                 future_to_batch = {
-                    executor.submit(
-                        self._embed_batch_with_fallback, batch, batch_indices
-                    ): (batch_idx, len(batch))
+                    executor.submit(self._embed_batch_with_fallback, batch, batch_indices): (
+                        batch_idx,
+                        len(batch),
+                    )
                     for batch_idx, batch, batch_indices in batches
                 }
 
@@ -376,7 +377,9 @@ class MistralProvider(EmbeddingProvider):
             )
 
         return EmbeddingResult(
-            embeddings=np.array(all_embeddings, dtype=np.float32) if all_embeddings else np.array([]),
+            embeddings=(
+                np.array(all_embeddings, dtype=np.float32) if all_embeddings else np.array([])
+            ),
             success_indices=all_success,
             skipped_indices=all_skipped,
             skipped_reasons=all_reasons,
@@ -407,8 +410,7 @@ def get_embedding_provider() -> EmbeddingProvider:
         _provider = MistralProvider()
     else:
         raise ValueError(
-            f"Unknown embedding provider: {provider_name}. "
-            f"Supported providers: local, mistral"
+            f"Unknown embedding provider: {provider_name}. " f"Supported providers: local, mistral"
         )
 
     return _provider

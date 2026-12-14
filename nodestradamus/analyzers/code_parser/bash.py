@@ -44,12 +44,14 @@ def _extract_bash_constants(tree: Node) -> list[dict]:
                     if value_node:
                         value_text = value_node.text.decode()
                         value_preview = value_text[:50] + ("..." if len(value_text) > 50 else "")
-                    constants.append({
-                        "name": name,
-                        "line": child.start_point[0] + 1,
-                        "end_line": child.end_point[0] + 1,
-                        "value_preview": value_preview,
-                    })
+                    constants.append(
+                        {
+                            "name": name,
+                            "line": child.start_point[0] + 1,
+                            "end_line": child.end_point[0] + 1,
+                            "value_preview": value_preview,
+                        }
+                    )
 
     return constants
 
@@ -96,11 +98,13 @@ def _extract_bash_internal_calls(
                     break
 
             if cmd_name and cmd_name in defined_functions and cmd_name != caller_name:
-                calls.append({
-                    "caller": caller_name,
-                    "callee": cmd_name,
-                    "line": cmd_node.start_point[0] + 1,
-                })
+                calls.append(
+                    {
+                        "caller": caller_name,
+                        "callee": cmd_name,
+                        "line": cmd_node.start_point[0] + 1,
+                    }
+                )
 
     return calls
 

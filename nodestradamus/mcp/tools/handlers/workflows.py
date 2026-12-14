@@ -132,7 +132,10 @@ async def handle_codebase_health(arguments: dict[str, Any]) -> str:
         ]
         report["findings"]["bottlenecks"] = bottlenecks
         report["summary"]["top_bottleneck"] = bottlenecks[0]["node"] if bottlenecks else None
-        report["summary"]["bottleneck_filter"] = {"scope": scope, "exclude_external": exclude_external}
+        report["summary"]["bottleneck_filter"] = {
+            "scope": scope,
+            "exclude_external": exclude_external,
+        }
 
     if "docs" in checks:
         doc_result = await asyncio.to_thread(analyze_docs, repo_path)
@@ -277,8 +280,7 @@ async def handle_quick_start(arguments: dict[str, Any]) -> str:
             scores = await asyncio.to_thread(betweenness, G_filtered)
             ranked = top_n(scores, n=5)
             health["top_bottlenecks"] = [
-                {"node": short_name(node), "score": round(score, 4)}
-                for node, score in ranked
+                {"node": short_name(node), "score": round(score, 4)} for node, score in ranked
             ]
 
         if "dead_code" in health_checks:
@@ -326,16 +328,16 @@ async def handle_quick_start(arguments: dict[str, Any]) -> str:
         }
 
     # Calculate total time
-    total_ms = sum(
-        v for k, v in report["timings"].items() if k.endswith("_ms")
-    )
+    total_ms = sum(v for k, v in report["timings"].items() if k.endswith("_ms"))
     report["timings"]["total_ms"] = round(total_ms, 1)
 
     # Add next steps guidance
     report["next_steps"] = [
-        "semantic_analysis mode=search — Fast semantic code search (embeddings ready)"
-        if report.get("embeddings", {}).get("ready_for_search")
-        else "semantic_analysis mode=embeddings — Pre-compute embeddings for fast search",
+        (
+            "semantic_analysis mode=search — Fast semantic code search (embeddings ready)"
+            if report.get("embeddings", {}).get("ready_for_search")
+            else "semantic_analysis mode=embeddings — Pre-compute embeddings for fast search"
+        ),
         "analyze_graph algorithm=pagerank — Find most critical code",
         "get_impact file_path=<file> — Analyze blast radius of a file",
     ]
@@ -345,9 +347,7 @@ async def handle_quick_start(arguments: dict[str, Any]) -> str:
 
 def _analyze_deps_summary_for_snapshot(G: Any) -> dict[str, Any]:
     """Build a diff-friendly summary from the dependency graph for snapshot/diff."""
-    files = sorted(
-        {attrs.get("file", "") for _, attrs in G.nodes(data=True) if attrs.get("file")}
-    )
+    files = sorted({attrs.get("file", "") for _, attrs in G.nodes(data=True) if attrs.get("file")})
     return {
         "total_nodes": G.number_of_nodes(),
         "total_edges": G.number_of_edges(),
@@ -388,7 +388,11 @@ async def handle_get_changes_since_last(arguments: dict[str, Any]) -> str:
     exclude = list(load_ignore_patterns(Path(repo_path)))
 
     result: dict[str, Any] = {
-        "summary": {"repo_path": repo_path, "workspace_path": workspace_path, "tools": tools_to_run},
+        "summary": {
+            "repo_path": repo_path,
+            "workspace_path": workspace_path,
+            "tools": tools_to_run,
+        },
         "deltas": {},
     }
 
@@ -429,9 +433,7 @@ async def handle_get_changes_since_last(arguments: dict[str, Any]) -> str:
                 )
                 scores = await asyncio.to_thread(betweenness, G_filtered)
                 ranked = top_n(scores, n=20)
-                report_summary["top_bottleneck"] = (
-                    short_name(ranked[0][0]) if ranked else None
-                )
+                report_summary["top_bottleneck"] = short_name(ranked[0][0]) if ranked else None
                 doc_result = await asyncio.to_thread(analyze_docs, repo_path)
                 report_summary["stale_doc_refs"] = len(doc_result.stale_references)
                 report_summary["doc_coverage_percent"] = doc_result.coverage
@@ -444,11 +446,7 @@ async def handle_get_changes_since_last(arguments: dict[str, Any]) -> str:
             report_summary["health"] = (
                 "excellent"
                 if issues == 0
-                else "good"
-                if issues < 5
-                else "fair"
-                if issues < 15
-                else "needs_attention"
+                else "good" if issues < 5 else "fair" if issues < 15 else "needs_attention"
             )
             report_summary["checks_run"] = [
                 "dead_code",

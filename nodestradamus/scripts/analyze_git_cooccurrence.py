@@ -93,9 +93,7 @@ def calculate_cooccurrence(commits: list[list[str]], min_occurrences: int = 2) -
 
     # Filter to pairs that occur together at least min_occurrences times
     significant_pairs = {
-        pair: count
-        for pair, count in pair_counts.items()
-        if count >= min_occurrences
+        pair: count for pair, count in pair_counts.items() if count >= min_occurrences
     }
 
     return {
@@ -134,13 +132,15 @@ def build_graph(
         if strength >= min_strength:
             nodes.add(file_a)
             nodes.add(file_b)
-            edges.append({
-                "from": file_a,
-                "to": file_b,
-                "type": "co-occurs",
-                "count": count,
-                "strength": round(strength, 3),
-            })
+            edges.append(
+                {
+                    "from": file_a,
+                    "to": file_b,
+                    "type": "co-occurs",
+                    "count": count,
+                    "strength": round(strength, 3),
+                }
+            )
 
     # Sort edges by strength
     edges.sort(key=lambda e: e["strength"], reverse=True)
@@ -203,7 +203,10 @@ def main() -> None:
             i += 2
         else:
             print(f"Unknown argument: {args[i]}", file=sys.stderr)
-            print("Usage: python analyze_git_cooccurrence.py [--commits N] [--min-strength F]", file=sys.stderr)
+            print(
+                "Usage: python analyze_git_cooccurrence.py [--commits N] [--min-strength F]",
+                file=sys.stderr,
+            )
             sys.exit(1)
 
     try:

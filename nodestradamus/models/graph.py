@@ -25,9 +25,20 @@ class GraphNode(BaseModel):
     """A node in the dependency graph representing a code symbol."""
 
     id: str = Field(description="Unique identifier (e.g., 'py:src/auth.py::login')")
-    type: Literal["function", "class", "method", "module", "file", "table", "config", "view", "cte", "procedure", "trigger", "constant"] = Field(
-        description="Type of code symbol"
-    )
+    type: Literal[
+        "function",
+        "class",
+        "method",
+        "module",
+        "file",
+        "table",
+        "config",
+        "view",
+        "cte",
+        "procedure",
+        "trigger",
+        "constant",
+    ] = Field(description="Type of code symbol")
     file: str = Field(description="Relative file path")
     name: str = Field(description="Symbol name")
     line: int | None = Field(default=None, description="Line number in file")
@@ -41,9 +52,9 @@ class GraphEdge(BaseModel):
 
     source: str = Field(alias="from", description="Source node ID")
     target: str = Field(alias="to", description="Target node ID")
-    type: Literal["calls", "inherits", "imports", "imports_symbol", "extends", "defined_in", "contains"] = Field(
-        description="Type of relationship"
-    )
+    type: Literal[
+        "calls", "inherits", "imports", "imports_symbol", "extends", "defined_in", "contains"
+    ] = Field(description="Type of relationship")
     resolved: bool = Field(default=False, description="Whether target was resolved to a known node")
 
     model_config = {"populate_by_name": True}
@@ -119,18 +130,12 @@ class ModuleMetrics(BaseModel):
     internal_edges: int = Field(description="Edges within the community")
     external_edges: int = Field(description="Edges crossing community boundary")
     cohesion: float = Field(
-        ge=0.0, le=1.0,
-        description="Ratio of internal to total edges (1.0 = fully cohesive)"
+        ge=0.0, le=1.0, description="Ratio of internal to total edges (1.0 = fully cohesive)"
     )
-    afferent_coupling: int = Field(
-        description="Incoming edges from other communities"
-    )
-    efferent_coupling: int = Field(
-        description="Outgoing edges to other communities"
-    )
+    afferent_coupling: int = Field(description="Incoming edges from other communities")
+    efferent_coupling: int = Field(description="Outgoing edges to other communities")
     instability: float = Field(
-        ge=0.0, le=1.0,
-        description="Ratio of efferent to total coupling (1.0 = fully unstable)"
+        ge=0.0, le=1.0, description="Ratio of efferent to total coupling (1.0 = fully unstable)"
     )
 
 
@@ -149,9 +154,7 @@ class HierarchyNode(BaseModel):
     """A node in a hierarchical (collapsed) graph view."""
 
     id: str = Field(description="Node identifier (e.g., directory path or module name)")
-    level: Literal["package", "module", "class", "function"] = Field(
-        description="Hierarchy level"
-    )
+    level: Literal["package", "module", "class", "function"] = Field(description="Hierarchy level")
     child_count: int = Field(description="Number of children aggregated into this node")
     children: list[str] = Field(
         default_factory=list,
@@ -213,9 +216,7 @@ class LayerValidationResult(BaseModel):
     )
     valid_edges: int = Field(description="Number of edges respecting layer rules")
     violation_count: int = Field(description="Number of violating edges")
-    compliance_rate: float = Field(
-        ge=0.0, le=1.0, description="Ratio of valid edges to total"
-    )
+    compliance_rate: float = Field(ge=0.0, le=1.0, description="Ratio of valid edges to total")
 
 
 class ImpactTarget(BaseModel):
@@ -540,7 +541,8 @@ class DuplicateBlock(BaseModel):
 
     content_hash: str = Field(description="Content hash (first 8 chars)")
     similarity: float = Field(
-        ge=0.0, le=1.0,
+        ge=0.0,
+        le=1.0,
         description="Similarity score (1.0 = exact match)",
     )
     locations: list[DuplicateLocation] = Field(
@@ -560,7 +562,8 @@ class FunctionCluster(BaseModel):
         description="Function names in this cluster",
     )
     cohesion_score: float = Field(
-        ge=0.0, le=1.0,
+        ge=0.0,
+        le=1.0,
         description="How tightly coupled the functions are (1.0 = fully cohesive)",
     )
 

@@ -28,7 +28,7 @@ class TestRustParsing:
 
     def test_parses_rust_functions(self, tmp_path: Path) -> None:
         """Should extract function definitions."""
-        rust_code = '''
+        rust_code = """
 fn main() {
     println!("Hello");
 }
@@ -38,7 +38,7 @@ pub fn helper(x: i32) -> i32 {
 }
 
 fn internal() {}
-'''
+"""
         rust_file = tmp_path / "main.rs"
         rust_file.write_text(rust_code)
 
@@ -53,7 +53,7 @@ fn internal() {}
 
     def test_parses_rust_structs(self, tmp_path: Path) -> None:
         """Should extract struct definitions."""
-        rust_code = '''
+        rust_code = """
 pub struct User {
     name: String,
     age: u32,
@@ -62,7 +62,7 @@ pub struct User {
 struct Config {
     debug: bool,
 }
-'''
+"""
         rust_file = tmp_path / "types.rs"
         rust_file.write_text(rust_code)
 
@@ -75,13 +75,13 @@ struct Config {
 
     def test_parses_rust_enums(self, tmp_path: Path) -> None:
         """Should extract enum definitions."""
-        rust_code = '''
+        rust_code = """
 pub enum Status {
     Active,
     Inactive,
     Pending,
 }
-'''
+"""
         rust_file = tmp_path / "status.rs"
         rust_file.write_text(rust_code)
 
@@ -93,12 +93,12 @@ pub enum Status {
 
     def test_parses_rust_traits(self, tmp_path: Path) -> None:
         """Should extract trait definitions."""
-        rust_code = '''
+        rust_code = """
 pub trait Drawable {
     fn draw(&self);
     fn area(&self) -> f64;
 }
-'''
+"""
         rust_file = tmp_path / "traits.rs"
         rust_file.write_text(rust_code)
 
@@ -110,12 +110,12 @@ pub trait Drawable {
 
     def test_parses_rust_use_statements(self, tmp_path: Path) -> None:
         """Should extract use declarations as imports."""
-        rust_code = '''
+        rust_code = """
 use std::collections::HashMap;
 use crate::utils::helper;
 
 fn main() {}
-'''
+"""
         rust_file = tmp_path / "main.rs"
         rust_file.write_text(rust_code)
 
@@ -134,14 +134,14 @@ class TestRustAnalyzeDeps:
         src = tmp_path / "src"
         src.mkdir()
 
-        (src / "main.rs").write_text('''
+        (src / "main.rs").write_text("""
 mod utils;
 
 fn main() {
     utils::greet();
 }
-''')
-        (src / "utils.rs").write_text('''
+""")
+        (src / "utils.rs").write_text("""
 pub fn greet() {
     println!("Hello!");
 }
@@ -149,7 +149,7 @@ pub fn greet() {
 pub fn helper() -> i32 {
     42
 }
-''')
+""")
 
         graph = analyze_deps(tmp_path, languages=["rust"])
 

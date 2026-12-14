@@ -16,6 +16,7 @@ from typing import Any, TypeVar
 # Disable with NODESTRADAMUS_DISABLE_PROGRESS=1 for MCP mode or non-TTY environments
 try:
     from tqdm import tqdm as _tqdm
+
     _HAS_TQDM = True
 except ImportError:
     _tqdm = None  # type: ignore[assignment, misc]

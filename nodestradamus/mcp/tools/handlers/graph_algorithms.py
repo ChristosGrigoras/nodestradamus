@@ -516,13 +516,15 @@ async def _run_communities(G, arguments: dict[str, Any] | None = None) -> str:
     if summary_only:
         top_modules = []
         for m in formatted[:5]:
-            top_modules.append({
-                "module_name": m["module_name"],
-                "representative": m["representative"],
-                "category": m["category"],
-                "size": m["size"],
-                "cohesion": round(m["cohesion"], 2),
-            })
+            top_modules.append(
+                {
+                    "module_name": m["module_name"],
+                    "representative": m["representative"],
+                    "category": m["category"],
+                    "size": m["size"],
+                    "cohesion": round(m["cohesion"], 2),
+                }
+            )
 
         return json.dumps(
             {
@@ -733,20 +735,24 @@ def _classify_unknown_node(
     result: list[dict[str, Any]] = []
 
     if stdlib_children:
-        result.append({
-            "id": "[stdlib]",
-            "level": level,
-            "child_count": len(stdlib_children),
-            "children": stdlib_children[:10],
-        })
+        result.append(
+            {
+                "id": "[stdlib]",
+                "level": level,
+                "child_count": len(stdlib_children),
+                "children": stdlib_children[:10],
+            }
+        )
 
     if external_children:
-        result.append({
-            "id": "[external]",
-            "level": level,
-            "child_count": len(external_children),
-            "children": external_children[:10],
-        })
+        result.append(
+            {
+                "id": "[external]",
+                "level": level,
+                "child_count": len(external_children),
+                "children": external_children[:10],
+            }
+        )
 
     return result
 
@@ -792,8 +798,7 @@ def _run_hierarchy(G, arguments: dict[str, Any]) -> str:
     if exclude_external:
         classified_nodes = [n for n in classified_nodes if n["id"] not in external_ids]
         edges = [
-            e for e in edges
-            if e["source"] not in external_ids and e["target"] not in external_ids
+            e for e in edges if e["source"] not in external_ids and e["target"] not in external_ids
         ]
 
     nodes = classified_nodes
@@ -805,10 +810,12 @@ def _run_hierarchy(G, arguments: dict[str, Any]) -> str:
     if summary_only:
         top_nodes = []
         for n in nodes[:5]:
-            top_nodes.append({
-                "id": n["id"],
-                "child_count": n["child_count"],
-            })
+            top_nodes.append(
+                {
+                    "id": n["id"],
+                    "child_count": n["child_count"],
+                }
+            )
 
         return json.dumps(
             {
@@ -866,7 +873,7 @@ def _run_layers(G, arguments: dict[str, Any]) -> str:
         raise ValueError(
             "layers is required: list of lists/sets of node patterns, "
             "ordered from top (API) to bottom (infrastructure). "
-            "Example: [[\"api/\", \"routes/\"], [\"services/\"], [\"models/\", \"db/\"]]"
+            'Example: [["api/", "routes/"], ["services/"], ["models/", "db/"]]'
         )
 
     # Convert to list of sets
@@ -877,15 +884,17 @@ def _run_layers(G, arguments: dict[str, Any]) -> str:
     # Format violations for display
     formatted_violations = []
     for v in violations[:30]:  # Limit for display
-        formatted_violations.append({
-            "source": short_name(v["source_node"]),
-            "target": short_name(v["target_node"]),
-            "source_full": v["source_node"],
-            "target_full": v["target_node"],
-            "direction": f"{v['source_layer_name']} → {v['target_layer_name']}",
-            "edge_type": v["edge_type"],
-            "severity": v["severity"],
-        })
+        formatted_violations.append(
+            {
+                "source": short_name(v["source_node"]),
+                "target": short_name(v["target_node"]),
+                "source_full": v["source_node"],
+                "target_full": v["target_node"],
+                "direction": f"{v['source_layer_name']} → {v['target_layer_name']}",
+                "edge_type": v["edge_type"],
+                "severity": v["severity"],
+            }
+        )
 
     compliance_rate = valid_count / total_count if total_count > 0 else 1.0
 

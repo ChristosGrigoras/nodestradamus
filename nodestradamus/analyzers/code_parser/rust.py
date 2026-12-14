@@ -48,12 +48,14 @@ def _extract_rust_constants(tree: Node) -> list[dict]:
             else:
                 value_preview = ""
 
-            constants.append({
-                "name": name,
-                "line": node.start_point[0] + 1,
-                "end_line": node.end_point[0] + 1,
-                "value_preview": value_preview,
-            })
+            constants.append(
+                {
+                    "name": name,
+                    "line": node.start_point[0] + 1,
+                    "end_line": node.end_point[0] + 1,
+                    "value_preview": value_preview,
+                }
+            )
 
     return constants
 
@@ -106,11 +108,13 @@ def _extract_rust_internal_calls(
                         break
 
             if callee_name and callee_name in defined_functions and callee_name != caller_name:
-                calls.append({
-                    "caller": caller_name,
-                    "callee": callee_name,
-                    "line": call_node.start_point[0] + 1,
-                })
+                calls.append(
+                    {
+                        "caller": caller_name,
+                        "callee": callee_name,
+                        "line": call_node.start_point[0] + 1,
+                    }
+                )
 
     return calls
 

@@ -20,7 +20,7 @@ class TestParseFrontmatter:
 
     def test_valid_cursor_frontmatter(self):
         """Test parsing valid Cursor-style frontmatter."""
-        content = '''---
+        content = """---
 description: Python coding conventions
 globs: "**/*.py"
 alwaysApply: true
@@ -29,7 +29,7 @@ alwaysApply: true
 # Python
 
 Use snake_case for functions.
-'''
+"""
         frontmatter, body = parse_frontmatter(content)
 
         assert frontmatter["description"] == "Python coding conventions"
@@ -39,14 +39,14 @@ Use snake_case for functions.
 
     def test_claude_paths_frontmatter(self):
         """Test parsing Claude Code paths frontmatter."""
-        content = '''---
+        content = """---
 paths: src/api/**/*.ts
 ---
 
 # API Rules
 
 Follow REST conventions.
-'''
+"""
         frontmatter, body = parse_frontmatter(content)
 
         assert frontmatter["paths"] == "src/api/**/*.ts"
@@ -54,10 +54,10 @@ Follow REST conventions.
 
     def test_no_frontmatter(self):
         """Test handling markdown with no frontmatter."""
-        content = '''# AGENTS.md
+        content = """# AGENTS.md
 
 This is an OpenCode rules file.
-'''
+"""
         frontmatter, body = parse_frontmatter(content)
 
         assert frontmatter == {}
@@ -65,13 +65,13 @@ This is an OpenCode rules file.
 
     def test_boolean_values(self):
         """Test boolean value parsing."""
-        content = '''---
+        content = """---
 alwaysApply: false
 enabled: true
 ---
 
 Content
-'''
+"""
         frontmatter, _ = parse_frontmatter(content)
 
         assert frontmatter["alwaysApply"] is False
@@ -83,10 +83,10 @@ class TestExtractCodePaths:
 
     def test_backtick_paths(self):
         """Test extracting paths from backticks."""
-        body = '''
+        body = """
 Check `nodestradamus/analyzers/deps.py` for dependency analysis.
 Also see `src/utils.ts` for utilities.
-'''
+"""
         paths = extract_code_paths(body)
 
         assert "nodestradamus/analyzers/deps.py" in paths
@@ -94,10 +94,10 @@ Also see `src/utils.ts` for utilities.
 
     def test_directory_paths(self):
         """Test extracting directory paths."""
-        body = '''
+        body = """
 Files in `nodestradamus/` are the main package.
 Tests are in `tests/`.
-'''
+"""
         paths = extract_code_paths(body)
 
         assert "nodestradamus/" in paths
@@ -105,12 +105,12 @@ Tests are in `tests/`.
 
     def test_table_paths(self):
         """Test extracting paths from markdown tables."""
-        body = '''
+        body = """
 | File | Description |
 |------|-------------|
 | `nodestradamus/mcp/server.py` | MCP server |
 | nodestradamus/analyzers/deps.py | Dependencies |
-'''
+"""
         paths = extract_code_paths(body)
 
         assert "nodestradamus/mcp/server.py" in paths
@@ -118,28 +118,28 @@ Tests are in `tests/`.
 
     def test_markdown_link_paths(self):
         """Test extracting paths from markdown links."""
-        body = '''
+        body = """
 See [handler](nodestradamus/mcp/tools/handlers/core.py) for details.
-'''
+"""
         paths = extract_code_paths(body)
 
         assert "nodestradamus/mcp/tools/handlers/core.py" in paths
 
     def test_skips_urls(self):
         """Test that URLs are not extracted as paths."""
-        body = '''
+        body = """
 Visit https://example.com/path/file.py for docs.
 See www.example.com for more.
-'''
+"""
         paths = extract_code_paths(body)
 
         assert not any("example.com" in p for p in paths)
 
     def test_skips_version_numbers(self):
         """Test that version numbers are not extracted."""
-        body = '''
+        body = """
 Requires Python 3.12 or higher.
-'''
+"""
         paths = extract_code_paths(body)
 
         assert "3.12" not in paths
@@ -153,7 +153,7 @@ class TestDiscoverRules:
         rules_dir = temp_dir / ".cursor" / "rules"
         rules_dir.mkdir(parents=True)
 
-        (rules_dir / "100-python.mdc").write_text('''---
+        (rules_dir / "100-python.mdc").write_text("""---
 description: Python rules
 globs: "**/*.py"
 ---
@@ -162,7 +162,7 @@ globs: "**/*.py"
 
 Use snake_case.
 Reference `src/utils.py` for utilities.
-''')
+""")
 
         result = discover_rules(temp_dir)
 
@@ -175,11 +175,11 @@ Reference `src/utils.py` for utilities.
 
     def test_discover_opencode_rules(self, temp_dir: Path):
         """Test discovering OpenCode-style rules."""
-        (temp_dir / "AGENTS.md").write_text('''# AGENTS.md
+        (temp_dir / "AGENTS.md").write_text("""# AGENTS.md
 
 Project conventions for this repo.
 Check `src/main.py` for entry point.
-''')
+""")
 
         result = discover_rules(temp_dir, sources=["opencode"])
 
@@ -196,19 +196,19 @@ Check `src/main.py` for entry point.
         rules_dir = claude_dir / "rules"
         rules_dir.mkdir()
 
-        (claude_dir / "CLAUDE.md").write_text('''# Project Rules
+        (claude_dir / "CLAUDE.md").write_text("""# Project Rules
 
 Main project rules.
-''')
+""")
 
-        (rules_dir / "code-style.md").write_text('''---
+        (rules_dir / "code-style.md").write_text("""---
 paths: src/**/*.ts
 ---
 
 # Code Style
 
 Use TypeScript.
-''')
+""")
 
         result = discover_rules(temp_dir, sources=["claude"])
 
@@ -229,10 +229,10 @@ Use TypeScript.
         custom_dir = temp_dir / "my-rules"
         custom_dir.mkdir()
 
-        (custom_dir / "rules.md").write_text('''# Custom Rules
+        (custom_dir / "rules.md").write_text("""# Custom Rules
 
 My custom rules.
-''')
+""")
 
         result = discover_rules(temp_dir, custom_path=str(custom_dir))
 
@@ -344,13 +344,13 @@ class TestCompareRulesToCodebase:
         from nodestradamus.mcp.tools.handlers.rules_audit import handle_compare_rules
 
         # Create a minimal Python file for analysis
-        (temp_dir / "main.py").write_text('''
+        (temp_dir / "main.py").write_text("""
 def hello():
     print("hello")
 
 if __name__ == "__main__":
     hello()
-''')
+""")
 
         result = await handle_compare_rules({"repo_path": str(temp_dir)})
         data = json.loads(result)
@@ -369,7 +369,7 @@ if __name__ == "__main__":
         # Create rules
         rules_dir = temp_dir / ".cursor" / "rules"
         rules_dir.mkdir(parents=True)
-        (rules_dir / "100-project.mdc").write_text('''---
+        (rules_dir / "100-project.mdc").write_text("""---
 description: Project rules
 globs: "**/*"
 alwaysApply: true
@@ -378,16 +378,16 @@ alwaysApply: true
 # Project
 
 Main module is `main.py`.
-''')
+""")
 
         # Create code
-        (temp_dir / "main.py").write_text('''
+        (temp_dir / "main.py").write_text("""
 def main():
     print("main")
 
 if __name__ == "__main__":
     main()
-''')
+""")
 
         result = await handle_compare_rules({"repo_path": str(temp_dir)})
         data = json.loads(result)
@@ -413,10 +413,12 @@ if __name__ == "__main__":
         if not (repo_path / ".cursor" / "rules").exists():
             pytest.skip("Nodestradamus .cursor/rules not found")
 
-        result = await handle_compare_rules({
-            "repo_path": str(repo_path),
-            "top_n": 10,
-        })
+        result = await handle_compare_rules(
+            {
+                "repo_path": str(repo_path),
+                "top_n": 10,
+            }
+        )
         data = json.loads(result)
 
         # Should find Cursor rules

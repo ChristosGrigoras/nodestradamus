@@ -61,36 +61,44 @@ def analyze_file(filepath: Path, base_dir: Path | None = None) -> dict[str, Any]
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             func_id = f"py:{rel_path}::{node.name}"
-            definitions.append({
-                "id": func_id,
-                "name": node.name,
-                "type": "function",
-                "file": str(rel_path),
-                "line": node.lineno,
-            })
+            definitions.append(
+                {
+                    "id": func_id,
+                    "name": node.name,
+                    "type": "function",
+                    "file": str(rel_path),
+                    "line": node.lineno,
+                }
+            )
             for call in extract_calls(node):
-                edges.append({
-                    "from": func_id,
-                    "to": call,
-                    "type": "calls",
-                })
+                edges.append(
+                    {
+                        "from": func_id,
+                        "to": call,
+                        "type": "calls",
+                    }
+                )
 
         elif isinstance(node, ast.ClassDef):
             class_id = f"py:{rel_path}::{node.name}"
-            definitions.append({
-                "id": class_id,
-                "name": node.name,
-                "type": "class",
-                "file": str(rel_path),
-                "line": node.lineno,
-            })
+            definitions.append(
+                {
+                    "id": class_id,
+                    "name": node.name,
+                    "type": "class",
+                    "file": str(rel_path),
+                    "line": node.lineno,
+                }
+            )
             for base in node.bases:
                 if isinstance(base, ast.Name):
-                    edges.append({
-                        "from": class_id,
-                        "to": base.id,
-                        "type": "inherits",
-                    })
+                    edges.append(
+                        {
+                            "from": class_id,
+                            "to": base.id,
+                            "type": "inherits",
+                        }
+                    )
 
     return {"definitions": definitions, "edges": edges}
 

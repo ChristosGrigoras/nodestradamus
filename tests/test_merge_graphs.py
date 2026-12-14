@@ -18,10 +18,14 @@ class TestLoadGraph:
     def test_load_valid_json(self, temp_dir: Path) -> None:
         """Test loading a valid JSON graph file."""
         graph_file = temp_dir / "graph.json"
-        graph_file.write_text(json.dumps({
-            "nodes": ["a", "b"],
-            "edges": [{"from": "a", "to": "b"}],
-        }))
+        graph_file.write_text(
+            json.dumps(
+                {
+                    "nodes": ["a", "b"],
+                    "edges": [{"from": "a", "to": "b"}],
+                }
+            )
+        )
 
         result = load_graph(graph_file)
 
@@ -166,12 +170,13 @@ class TestFindCrossLanguageConnections:
         graphs = [
             ({"nodes": [], "edges": [], "files": ["main.py"]}, "python"),
             ({"nodes": [], "edges": [], "files": ["main.ts"]}, "typescript"),
-            ({
-                "nodes": [],
-                "edges": [
-                    {"from": "main.py", "to": "main.ts", "strength": 0.8, "count": 5}
-                ]
-            }, "cooccurrence"),
+            (
+                {
+                    "nodes": [],
+                    "edges": [{"from": "main.py", "to": "main.ts", "strength": 0.8, "count": 5}],
+                },
+                "cooccurrence",
+            ),
         ]
 
         result = find_cross_language_connections(graphs)
@@ -185,12 +190,10 @@ class TestFindCrossLanguageConnections:
         """Test that same-language edges are not included."""
         graphs = [
             ({"nodes": [], "edges": [], "files": ["a.py", "b.py"]}, "python"),
-            ({
-                "nodes": [],
-                "edges": [
-                    {"from": "a.py", "to": "b.py", "strength": 0.8}
-                ]
-            }, "cooccurrence"),
+            (
+                {"nodes": [], "edges": [{"from": "a.py", "to": "b.py", "strength": 0.8}]},
+                "cooccurrence",
+            ),
         ]
 
         result = find_cross_language_connections(graphs)
@@ -239,18 +242,18 @@ class TestIntegration:
         # Create a second sample graph
         graph2 = {
             "nodes": ["utils.ts::helper"],
-            "node_details": [
-                {"name": "utils.ts::helper", "type": "function", "line": 5}
-            ],
+            "node_details": [{"name": "utils.ts::helper", "type": "function", "line": 5}],
             "edges": [],
             "errors": [],
             "metadata": {"generator": "analyze_ts_deps.py"},
         }
 
-        result = merge_graphs([
-            (sample_graph, "python"),
-            (graph2, "typescript"),
-        ])
+        result = merge_graphs(
+            [
+                (sample_graph, "python"),
+                (graph2, "typescript"),
+            ]
+        )
 
         assert len(result["nodes"]) >= 2
         assert "metadata" in result
@@ -260,18 +263,26 @@ class TestIntegration:
         """Test full workflow of loading and merging graphs."""
         # Create sample graph files
         py_graph = temp_dir / "python-deps.json"
-        py_graph.write_text(json.dumps({
-            "nodes": ["main.py::main"],
-            "edges": [{"from": "main.py::main", "to": "utils", "type": "calls"}],
-            "metadata": {"generator": "analyze_python_deps.py"},
-        }))
+        py_graph.write_text(
+            json.dumps(
+                {
+                    "nodes": ["main.py::main"],
+                    "edges": [{"from": "main.py::main", "to": "utils", "type": "calls"}],
+                    "metadata": {"generator": "analyze_python_deps.py"},
+                }
+            )
+        )
 
         ts_graph = temp_dir / "ts-deps.json"
-        ts_graph.write_text(json.dumps({
-            "nodes": ["main.ts::main"],
-            "edges": [{"from": "main.ts::main", "to": "./utils", "type": "imports"}],
-            "metadata": {"generator": "analyze_ts_deps.py"},
-        }))
+        ts_graph.write_text(
+            json.dumps(
+                {
+                    "nodes": ["main.ts::main"],
+                    "edges": [{"from": "main.ts::main", "to": "./utils", "type": "imports"}],
+                    "metadata": {"generator": "analyze_ts_deps.py"},
+                }
+            )
+        )
 
         # Load and merge
         graphs = []

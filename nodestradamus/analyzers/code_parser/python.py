@@ -45,13 +45,17 @@ def _extract_python_constants(tree: Node) -> list[dict]:
                             value_preview = ""
                             if right:
                                 value_text = right.text.decode()
-                                value_preview = value_text[:50] + ("..." if len(value_text) > 50 else "")
-                            constants.append({
-                                "name": name,
-                                "line": child.start_point[0] + 1,
-                                "end_line": child.end_point[0] + 1,
-                                "value_preview": value_preview,
-                            })
+                                value_preview = value_text[:50] + (
+                                    "..." if len(value_text) > 50 else ""
+                                )
+                            constants.append(
+                                {
+                                    "name": name,
+                                    "line": child.start_point[0] + 1,
+                                    "end_line": child.end_point[0] + 1,
+                                    "value_preview": value_preview,
+                                }
+                            )
 
         # Also check for annotated assignments (e.g., CONST: str = "value")
         elif child.type == "annotated_assignment":
@@ -63,12 +67,14 @@ def _extract_python_constants(tree: Node) -> list[dict]:
             if left:
                 name = left.text.decode()
                 if name.isupper() or "_" in name and name == name.upper():
-                    constants.append({
-                        "name": name,
-                        "line": child.start_point[0] + 1,
-                        "end_line": child.end_point[0] + 1,
-                        "value_preview": "",
-                    })
+                    constants.append(
+                        {
+                            "name": name,
+                            "line": child.start_point[0] + 1,
+                            "end_line": child.end_point[0] + 1,
+                            "value_preview": "",
+                        }
+                    )
 
     return constants
 
@@ -106,11 +112,13 @@ def _extract_python_internal_calls(
                 callee_name = func.text.decode()
                 # Check if callee is defined in this file
                 if callee_name in defined_functions and callee_name != caller_name:
-                    calls.append({
-                        "caller": caller_name,
-                        "callee": callee_name,
-                        "line": call_node.start_point[0] + 1,
-                    })
+                    calls.append(
+                        {
+                            "caller": caller_name,
+                            "callee": callee_name,
+                            "line": call_node.start_point[0] + 1,
+                        }
+                    )
 
     return calls
 

@@ -115,7 +115,16 @@ def _extract_code_blocks(
 
     block_starters = {
         "python": ["def ", "class "],
-        "typescript": ["function ", "const ", "class ", "interface ", "type ", "export function ", "export const ", "export class "],
+        "typescript": [
+            "function ",
+            "const ",
+            "class ",
+            "interface ",
+            "type ",
+            "export function ",
+            "export const ",
+            "export class ",
+        ],
         "javascript": ["function ", "const ", "class ", "export function ", "export const "],
         "rust": ["fn ", "struct ", "enum ", "impl ", "const ", "static ", "pub fn ", "pub struct "],
         "bash": ["function ", "() {"],  # Bash function patterns
@@ -149,7 +158,9 @@ def _extract_code_blocks(
                     next_line = lines[j]
                     if next_line.strip():  # Non-empty line
                         next_indent = len(next_line) - len(next_line.lstrip())
-                        if next_indent <= start_indent and not next_line.strip().startswith(("#", "//")):
+                        if next_indent <= start_indent and not next_line.strip().startswith(
+                            ("#", "//")
+                        ):
                             break
                     block_lines.append(next_line)
                     j += 1
@@ -173,13 +184,15 @@ def _extract_code_blocks(
 
                 # Only include if normalized version is substantial
                 if normalized.count("\n") >= min_lines - 2:
-                    blocks.append({
-                        "content": block_content,
-                        "line_start": i + 1,  # 1-based
-                        "line_end": i + len(block_lines),
-                        "normalized": normalized,
-                        "hash": _compute_content_hash(normalized),
-                    })
+                    blocks.append(
+                        {
+                            "content": block_content,
+                            "line_start": i + 1,  # 1-based
+                            "line_end": i + len(block_lines),
+                            "normalized": normalized,
+                            "hash": _compute_content_hash(normalized),
+                        }
+                    )
 
             i = j
         else:
@@ -249,12 +262,14 @@ def find_exact_duplicates(
             if target_hashes is not None and block["hash"] not in target_hashes:
                 continue
 
-            all_blocks[block["hash"]].append({
-                "file": rel_path,
-                "line_start": block["line_start"],
-                "line_end": block["line_end"],
-                "content": block["content"],
-            })
+            all_blocks[block["hash"]].append(
+                {
+                    "file": rel_path,
+                    "line_start": block["line_start"],
+                    "line_end": block["line_end"],
+                    "content": block["content"],
+                }
+            )
 
     # Convert to DuplicateBlock objects (only include hashes with 2+ locations)
     results: list[DuplicateBlock] = []

@@ -59,12 +59,14 @@ def _extract_ts_constants(tree: Node) -> list[dict]:
                     if value_node:
                         value_text = value_node.text.decode()
                         value_preview = value_text[:50] + ("..." if len(value_text) > 50 else "")
-                    constants.append({
-                        "name": name,
-                        "line": declarator.start_point[0] + 1,
-                        "end_line": declarator.end_point[0] + 1,
-                        "value_preview": value_preview,
-                    })
+                    constants.append(
+                        {
+                            "name": name,
+                            "line": declarator.start_point[0] + 1,
+                            "end_line": declarator.end_point[0] + 1,
+                            "value_preview": value_preview,
+                        }
+                    )
 
     return constants
 
@@ -116,11 +118,13 @@ def _extract_ts_internal_calls(
             if func and func.type == "identifier":
                 callee_name = func.text.decode()
                 if callee_name in defined_functions and callee_name != caller_name:
-                    calls.append({
-                        "caller": caller_name,
-                        "callee": callee_name,
-                        "line": call_node.start_point[0] + 1,
-                    })
+                    calls.append(
+                        {
+                            "caller": caller_name,
+                            "callee": callee_name,
+                            "line": call_node.start_point[0] + 1,
+                        }
+                    )
 
     return calls
 

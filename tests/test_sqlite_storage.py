@@ -71,9 +71,7 @@ class TestDatabaseSetup:
         assert conn is not None
 
         # Verify schema exists
-        cursor = conn.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='chunks'"
-        )
+        cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='chunks'")
         assert cursor.fetchone() is not None
 
     def test_transaction_commits_on_success(self, temp_repo: Path) -> None:
@@ -189,15 +187,9 @@ class TestChunkCRUD:
     def test_get_chunks_by_file(self, temp_repo: Path) -> None:
         """Test retrieving chunks by file path."""
         with transaction(None, str(temp_repo)) as conn:
-            insert_chunk(
-                conn, "src/main.py", "func1", 1, 10, "h1", "...", "python", 0, "v1"
-            )
-            insert_chunk(
-                conn, "src/main.py", "func2", 11, 20, "h2", "...", "python", 1, "v1"
-            )
-            insert_chunk(
-                conn, "src/utils.py", "helper", 1, 5, "h3", "...", "python", 2, "v1"
-            )
+            insert_chunk(conn, "src/main.py", "func1", 1, 10, "h1", "...", "python", 0, "v1")
+            insert_chunk(conn, "src/main.py", "func2", 11, 20, "h2", "...", "python", 1, "v1")
+            insert_chunk(conn, "src/utils.py", "helper", 1, 5, "h3", "...", "python", 2, "v1")
 
         conn = get_connection(None, str(temp_repo))
         main_chunks = get_chunks_by_file(conn, "src/main.py")
@@ -209,18 +201,12 @@ class TestChunkCRUD:
     def test_get_chunks_by_scope(self, temp_repo: Path) -> None:
         """Test retrieving chunks by path prefix scope."""
         with transaction(None, str(temp_repo)) as conn:
-            insert_chunk(
-                conn, "src/auth/login.py", "login", 1, 10, "h1", "...", "python", 0, "v1"
-            )
+            insert_chunk(conn, "src/auth/login.py", "login", 1, 10, "h1", "...", "python", 0, "v1")
             insert_chunk(
                 conn, "src/auth/logout.py", "logout", 1, 10, "h2", "...", "python", 1, "v1"
             )
-            insert_chunk(
-                conn, "src/api/routes.py", "routes", 1, 10, "h3", "...", "python", 2, "v1"
-            )
-            insert_chunk(
-                conn, "tests/test_auth.py", "test", 1, 10, "h4", "...", "python", 3, "v1"
-            )
+            insert_chunk(conn, "src/api/routes.py", "routes", 1, 10, "h3", "...", "python", 2, "v1")
+            insert_chunk(conn, "tests/test_auth.py", "test", 1, 10, "h4", "...", "python", 3, "v1")
 
         conn = get_connection(None, str(temp_repo))
 
@@ -236,9 +222,7 @@ class TestChunkCRUD:
     def test_get_chunk_by_faiss_id(self, temp_repo: Path) -> None:
         """Test retrieving a chunk by FAISS ID."""
         with transaction(None, str(temp_repo)) as conn:
-            insert_chunk(
-                conn, "test.py", "func", 1, 10, "hash", "snippet", "python", 42, "v1"
-            )
+            insert_chunk(conn, "test.py", "func", 1, 10, "hash", "snippet", "python", 42, "v1")
 
         conn = get_connection(None, str(temp_repo))
         chunk = get_chunk_by_faiss_id(conn, 42)
@@ -292,12 +276,8 @@ class TestChunkHashing:
     def test_get_chunk_hashes(self, temp_repo: Path) -> None:
         """Test retrieving content hashes for change detection."""
         with transaction(None, str(temp_repo)) as conn:
-            insert_chunk(
-                conn, "a.py", "func_a", 1, 10, "hash_a", "...", "python", 0, "v1"
-            )
-            insert_chunk(
-                conn, "b.py", "func_b", 5, 15, "hash_b", "...", "python", 1, "v1"
-            )
+            insert_chunk(conn, "a.py", "func_a", 1, 10, "hash_a", "...", "python", 0, "v1")
+            insert_chunk(conn, "b.py", "func_b", 5, 15, "hash_b", "...", "python", 1, "v1")
 
         conn = get_connection(None, str(temp_repo))
         hashes = get_chunk_hashes(conn)

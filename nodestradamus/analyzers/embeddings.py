@@ -64,6 +64,7 @@ from nodestradamus.utils.db import (
 # Used for large repos (>10K chunks) for better performance
 try:
     import faiss
+
     _HAS_FAISS = True
 except ImportError:
     faiss = None  # type: ignore[assignment]
@@ -270,13 +271,11 @@ def rebuild_faiss_from_sqlite(
     conn = get_connection(workspace_path, repo_path)
 
     # Load all chunks with embeddings from SQLite (we need chunk IDs to update faiss_ids)
-    cursor = conn.execute(
-        """
+    cursor = conn.execute("""
         SELECT id, embedding FROM chunks
         WHERE embedding IS NOT NULL
         ORDER BY id
-        """
-    )
+        """)
     rows = cursor.fetchall()
 
     if not rows:
@@ -300,10 +299,7 @@ def rebuild_faiss_from_sqlite(
 
     # Update faiss_ids in SQLite to match rebuilt index
     for new_faiss_id, chunk_id in enumerate(chunk_ids):
-        conn.execute(
-            "UPDATE chunks SET faiss_id = ? WHERE id = ?",
-            (new_faiss_id, chunk_id)
-        )
+        conn.execute("UPDATE chunks SET faiss_id = ? WHERE id = ?", (new_faiss_id, chunk_id))
 
     # Save the index
     faiss_cache_path = _get_faiss_cache_path(workspace_path, repo_path)
@@ -638,9 +634,17 @@ def _extract_js_chunks(content: str, file_path: str) -> list[dict[str, Any]]:
 
 
 # Languages we support for embedding chunking (subset of EXTENSION_TO_LANGUAGE)
-_EMBEDDING_LANGUAGES = frozenset({
-    "python", "typescript", "javascript", "tsx", "rust", "sql", "bash",
-})
+_EMBEDDING_LANGUAGES = frozenset(
+    {
+        "python",
+        "typescript",
+        "javascript",
+        "tsx",
+        "rust",
+        "sql",
+        "bash",
+    }
+)
 
 
 def _extract_chunks_via_treesitter(
@@ -717,15 +721,17 @@ def _extract_chunks_via_treesitter(
         node_type = "function" if node.type in config.function_types else "class"
         chunk_id = f"{config.prefix}:{rel_path_str}::{name}"
 
-        chunks.append({
-            "id": chunk_id,
-            "type": node_type,
-            "file": rel_path_str,
-            "name": name,
-            "line_start": line_start,
-            "line_end": line_end,
-            "content": chunk_content,
-        })
+        chunks.append(
+            {
+                "id": chunk_id,
+                "type": node_type,
+                "file": rel_path_str,
+                "name": name,
+                "line_start": line_start,
+                "line_end": line_end,
+                "content": chunk_content,
+            }
+        )
 
     return chunks
 
@@ -1112,16 +1118,18 @@ def _load_embeddings_from_sqlite(
         # Convert rows to chunk dicts
         chunks = []
         for row in rows:
-            chunks.append({
-                "id": f"{_detect_language(row['file_path'])[:2]}:{row['file_path']}::{row['symbol_name'] or 'file'}",
-                "file": row["file_path"],
-                "name": row["symbol_name"],
-                "line_start": row["line_start"],
-                "line_end": row["line_end"],
-                "snippet": row["snippet"],
-                "faiss_id": row["faiss_id"],
-                "content_hash": row["content_hash"],
-            })
+            chunks.append(
+                {
+                    "id": f"{_detect_language(row['file_path'])[:2]}:{row['file_path']}::{row['symbol_name'] or 'file'}",
+                    "file": row["file_path"],
+                    "name": row["symbol_name"],
+                    "line_start": row["line_start"],
+                    "line_end": row["line_end"],
+                    "snippet": row["snippet"],
+                    "faiss_id": row["faiss_id"],
+                    "content_hash": row["content_hash"],
+                }
+            )
 
         return chunks, model_version
     except Exception as e:
@@ -1185,9 +1193,7 @@ def compute_embeddings(
     # Find files to process (single source of truth from code_parser)
     if languages is None:
         extensions = {
-            ext
-            for ext, lang in EXTENSION_TO_LANGUAGE.items()
-            if lang in _EMBEDDING_LANGUAGES
+            ext for ext, lang in EXTENSION_TO_LANGUAGE.items() if lang in _EMBEDDING_LANGUAGES
         }
     else:
         extensions = {
@@ -1316,9 +1322,12 @@ def compute_embeddings(
     # Save to SQLite (metadata + embeddings) and FAISS (vectors if available)
     # Use scope for lazy embedding - only delete/update chunks in the scope
     _save_embeddings_to_sqlite(
-        workspace_path, repo_path, chunk_metadata, provider.model_name,
+        workspace_path,
+        repo_path,
+        chunk_metadata,
+        provider.model_name,
         embeddings=embeddings_normalized if len(embeddings_normalized) > 0 else None,
-        scope=scope
+        scope=scope,
     )
 
     # Build FAISS index if available (optional optimization)
@@ -1423,7 +1432,9 @@ def _compute_embeddings_streaming(
     Returns:
         Dict with summary metadata (not full embeddings to avoid memory spike).
     """
-    logger.info("  Streaming mode: processing %d files in batches of ~%d chunks", len(files), batch_size)
+    logger.info(
+        "  Streaming mode: processing %d files in batches of ~%d chunks", len(files), batch_size
+    )
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -1527,8 +1538,11 @@ def _compute_embeddings_streaming(
     # Save to SQLite (metadata + embeddings) and FAISS (vectors if available)
     repo_path = str(repo)
     _save_embeddings_to_sqlite(
-        workspace_path, repo_path, all_chunk_metadata, provider.model_name,
-        embeddings=embeddings_normalized
+        workspace_path,
+        repo_path,
+        all_chunk_metadata,
+        provider.model_name,
+        embeddings=embeddings_normalized,
     )
 
     # Build FAISS index if available (optional optimization)
@@ -1641,9 +1655,7 @@ def load_cached_embeddings(
                 # Note: This is less efficient but maintains API compatibility
                 faiss_ids = [chunk["faiss_id"] for chunk in chunks]
                 if faiss_ids:
-                    embeddings = np.vstack([
-                        faiss_index.reconstruct(fid) for fid in faiss_ids
-                    ])
+                    embeddings = np.vstack([faiss_index.reconstruct(fid) for fid in faiss_ids])
                 else:
                     embeddings = np.array([])
 
@@ -1748,7 +1760,8 @@ def find_similar_code(
     if package:
         package_prefix = package.rstrip("/") + "/"
         package_indices = [
-            i for i, chunk in enumerate(chunks)
+            i
+            for i, chunk in enumerate(chunks)
             if chunk["file"].startswith(package_prefix) or chunk["file"].startswith(package)
         ]
         if package_indices:
@@ -1837,7 +1850,9 @@ def find_similar_code(
             _save_faiss_index(faiss_index, faiss_cache_path)
 
         # FAISS search (returns more than top_k to filter by threshold)
-        similarities, top_indices = _faiss_search(faiss_index, query_norm, min(top_k * 2, len(chunks)))
+        similarities, top_indices = _faiss_search(
+            faiss_index, query_norm, min(top_k * 2, len(chunks))
+        )
 
         # Filter valid indices (FAISS may return -1 for empty slots)
         valid_mask = top_indices >= 0
@@ -2101,7 +2116,8 @@ def detect_duplicates(
     if package:
         package_prefix = package.rstrip("/") + "/"
         package_indices = [
-            i for i, chunk in enumerate(chunks)
+            i
+            for i, chunk in enumerate(chunks)
             if chunk["file"].startswith(package_prefix) or chunk["file"].startswith(package)
         ]
         if package_indices:

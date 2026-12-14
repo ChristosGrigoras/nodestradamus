@@ -22,7 +22,9 @@ from nodestradamus.analyzers.code_parser.base import (
 # =============================================================================
 
 _SQL_IDENTIFIER_PATTERN = r'"[^"]+"|[A-Za-z_][\w$]*'
-_SQL_QUALIFIED_NAME_PATTERN = rf"(?:{_SQL_IDENTIFIER_PATTERN})(?:\s*\.\s*(?:{_SQL_IDENTIFIER_PATTERN}))?"
+_SQL_QUALIFIED_NAME_PATTERN = (
+    rf"(?:{_SQL_IDENTIFIER_PATTERN})(?:\s*\.\s*(?:{_SQL_IDENTIFIER_PATTERN}))?"
+)
 
 _SQL_CREATE_TABLE_RE = re.compile(
     rf"^\s*create\s+(?:or\s+replace\s+)?(?:temporary\s+|temp\s+)?"
@@ -35,18 +37,15 @@ _SQL_CREATE_VIEW_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _SQL_CREATE_FUNCTION_RE = re.compile(
-    rf"^\s*create\s+(?:or\s+replace\s+)?function\s+"
-    rf"(?P<name>{_SQL_QUALIFIED_NAME_PATTERN})",
+    rf"^\s*create\s+(?:or\s+replace\s+)?function\s+" rf"(?P<name>{_SQL_QUALIFIED_NAME_PATTERN})",
     re.IGNORECASE | re.DOTALL,
 )
 _SQL_CREATE_PROCEDURE_RE = re.compile(
-    rf"^\s*create\s+(?:or\s+replace\s+)?procedure\s+"
-    rf"(?P<name>{_SQL_QUALIFIED_NAME_PATTERN})",
+    rf"^\s*create\s+(?:or\s+replace\s+)?procedure\s+" rf"(?P<name>{_SQL_QUALIFIED_NAME_PATTERN})",
     re.IGNORECASE | re.DOTALL,
 )
 _SQL_CREATE_TRIGGER_RE = re.compile(
-    rf"^\s*create\s+(?:constraint\s+)?trigger\s+"
-    rf"(?P<name>{_SQL_QUALIFIED_NAME_PATTERN})",
+    rf"^\s*create\s+(?:constraint\s+)?trigger\s+" rf"(?P<name>{_SQL_QUALIFIED_NAME_PATTERN})",
     re.IGNORECASE | re.DOTALL,
 )
 _SQL_TRIGGER_ON_RE = re.compile(
@@ -94,25 +93,54 @@ _SQL_FUNCTION_STOPWORDS = {
 
 
 # SQL type node patterns - tree-sitter-sql uses specific node types for each SQL type
-SQL_TYPE_NODES = frozenset({
-    # Numeric types (both keyword_ and short forms)
-    "int", "keyword_int", "keyword_integer", "keyword_smallint", "keyword_bigint",
-    "keyword_serial", "keyword_bigserial", "keyword_smallserial",
-    "decimal", "keyword_decimal", "keyword_numeric", "keyword_real", "keyword_float",
-    "keyword_double", "keyword_money",
-    # String types
-    "varchar", "keyword_varchar", "char", "keyword_char", "keyword_text", "text",
-    "keyword_uuid", "keyword_json", "keyword_jsonb",
-    # Date/time types
-    "keyword_date", "keyword_time", "keyword_timestamp", "keyword_timestamptz",
-    "keyword_interval", "timestamp",
-    # Boolean
-    "keyword_boolean", "keyword_bool", "boolean",
-    # Binary
-    "keyword_bytea", "keyword_blob", "bytea",
-    # Other common types
-    "keyword_array", "keyword_enum",
-})
+SQL_TYPE_NODES = frozenset(
+    {
+        # Numeric types (both keyword_ and short forms)
+        "int",
+        "keyword_int",
+        "keyword_integer",
+        "keyword_smallint",
+        "keyword_bigint",
+        "keyword_serial",
+        "keyword_bigserial",
+        "keyword_smallserial",
+        "decimal",
+        "keyword_decimal",
+        "keyword_numeric",
+        "keyword_real",
+        "keyword_float",
+        "keyword_double",
+        "keyword_money",
+        # String types
+        "varchar",
+        "keyword_varchar",
+        "char",
+        "keyword_char",
+        "keyword_text",
+        "text",
+        "keyword_uuid",
+        "keyword_json",
+        "keyword_jsonb",
+        # Date/time types
+        "keyword_date",
+        "keyword_time",
+        "keyword_timestamp",
+        "keyword_timestamptz",
+        "keyword_interval",
+        "timestamp",
+        # Boolean
+        "keyword_boolean",
+        "keyword_bool",
+        "boolean",
+        # Binary
+        "keyword_bytea",
+        "keyword_blob",
+        "bytea",
+        # Other common types
+        "keyword_array",
+        "keyword_enum",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -275,9 +303,7 @@ def _select_cte_section(statement: str) -> tuple[str | None, int]:
     return None, 0
 
 
-def _extract_cte_definitions(
-    section: str, base_index: int, source: str
-) -> list[tuple[str, int]]:
+def _extract_cte_definitions(section: str, base_index: int, source: str) -> list[tuple[str, int]]:
     """Extract CTE names from a WITH section."""
     ctes: list[tuple[str, int]] = []
     i = 0
@@ -528,13 +554,31 @@ def _parse_sql_column_definition(node: Node) -> FieldInfo | None:
     if col_type == "unknown":
         for child in node.children:
             # Skip known non-type nodes
-            if child.type in ("identifier", ",", "(", ")", "keyword_primary", "keyword_key",
-                              "keyword_not", "keyword_null", "keyword_default", "keyword_references"):
+            if child.type in (
+                "identifier",
+                ",",
+                "(",
+                ")",
+                "keyword_primary",
+                "keyword_key",
+                "keyword_not",
+                "keyword_null",
+                "keyword_default",
+                "keyword_references",
+            ):
                 continue
             # If it starts with keyword_ and we don't have a type yet, it might be the type
             if child.type.startswith("keyword_") and col_name is not None:
                 type_name = child.type.replace("keyword_", "").upper()
-                if type_name not in ("PRIMARY", "KEY", "NOT", "NULL", "DEFAULT", "REFERENCES", "UNIQUE"):
+                if type_name not in (
+                    "PRIMARY",
+                    "KEY",
+                    "NOT",
+                    "NULL",
+                    "DEFAULT",
+                    "REFERENCES",
+                    "UNIQUE",
+                ):
                     col_type = type_name
                     break
 
@@ -745,12 +789,8 @@ def _parse_sql_file_treesitter(
                                 language=config.name,
                             )
                         )
-                        edges.append(
-                            CodeEdge(source=cte_id, target=file_id, type="defined_in")
-                        )
-                        edges.append(
-                            CodeEdge(source=file_id, target=cte_id, type="contains")
-                        )
+                        edges.append(CodeEdge(source=cte_id, target=file_id, type="defined_in"))
+                        edges.append(CodeEdge(source=file_id, target=cte_id, type="contains"))
                     break
         statement_index += 1
         # Determine owner (the definition this statement belongs to)
@@ -779,9 +819,7 @@ def _parse_sql_file_treesitter(
                     target_id = stmt_cte_map[ref]
                     resolved = True
                 else:
-                    target_id, resolved = _resolve_sql_reference(
-                        ref, object_map, ("table", "view")
-                    )
+                    target_id, resolved = _resolve_sql_reference(ref, object_map, ("table", "view"))
                 key = (owner_id, target_id, "references")
                 if key not in edge_keys:
                     edge_keys.add(key)
@@ -947,18 +985,14 @@ def _parse_sql_file(
         if definition:
             owner_id = object_map.get(definition.object_type, {}).get(definition.name, file_id)
 
-        context = _sql_reference_context(
-            statement, definition.object_type if definition else None
-        )
+        context = _sql_reference_context(statement, definition.object_type if definition else None)
         table_refs = _extract_sql_table_refs(context)
         for ref in table_refs:
             if ref in cte_map:
                 target_id = cte_map[ref]
                 resolved = True
             else:
-                target_id, resolved = _resolve_sql_reference(
-                    ref, object_map, ("table", "view")
-                )
+                target_id, resolved = _resolve_sql_reference(ref, object_map, ("table", "view"))
             key = (owner_id, target_id, "references")
             if key not in edge_keys:
                 edge_keys.add(key)

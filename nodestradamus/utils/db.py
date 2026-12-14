@@ -97,9 +97,7 @@ def _init_schema(conn: sqlite3.Connection) -> None:
     cursor = conn.cursor()
 
     # Check if schema exists
-    cursor.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='schema_info'"
-    )
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_info'")
     if cursor.fetchone() is None:
         # First time setup
         conn.executescript(SCHEMA_SQL)
@@ -134,9 +132,7 @@ def _init_schema(conn: sqlite3.Connection) -> None:
                     chunk_count INTEGER DEFAULT 0
                 )
             """)
-            cursor.execute(
-                "INSERT OR IGNORE INTO faiss_cache (id, is_stale) VALUES (1, 1)"
-            )
+            cursor.execute("INSERT OR IGNORE INTO faiss_cache (id, is_stale) VALUES (1, 1)")
 
         cursor.execute(
             "UPDATE schema_info SET value = ? WHERE key = 'version'",
@@ -461,9 +457,7 @@ def get_chunk_hashes(
     Returns:
         Dict mapping chunk key to content hash.
     """
-    cursor = conn.execute(
-        "SELECT file_path, line_start, line_end, content_hash FROM chunks"
-    )
+    cursor = conn.execute("SELECT file_path, line_start, line_end, content_hash FROM chunks")
     return {
         f"{row['file_path']}:{row['line_start']}:{row['line_end']}": row["content_hash"]
         for row in cursor.fetchall()
@@ -662,13 +656,11 @@ def get_all_embeddings(
             (model_version,),
         )
     else:
-        cursor = conn.execute(
-            """
+        cursor = conn.execute("""
             SELECT faiss_id, embedding FROM chunks
             WHERE embedding IS NOT NULL
             ORDER BY faiss_id
-            """
-        )
+            """)
     return [(row[0], row[1]) for row in cursor.fetchall()]
 
 

@@ -76,23 +76,34 @@ class TestPythonAccuracy:
 
         # Standalone functions
         expected_standalone = {
-            "format_date", "parse_json", "slugify", "hash_password", "validate_email",
-            "create_token", "verify_token", "refresh_token",
-            "get_user_by_email", "count_users",
+            "format_date",
+            "parse_json",
+            "slugify",
+            "hash_password",
+            "validate_email",
+            "create_token",
+            "verify_token",
+            "refresh_token",
+            "get_user_by_email",
+            "count_users",
         }
         # Methods (also reported as "function" type)
         expected_methods = {
-            "__init__", "save", "delete",  # From User/Product/Order (deduplicated)
-            "login", "logout",  # From AuthService
-            "get_user", "create_user", "list_users",  # From UserService
+            "__init__",
+            "save",
+            "delete",  # From User/Product/Order (deduplicated)
+            "login",
+            "logout",  # From AuthService
+            "get_user",
+            "create_user",
+            "list_users",  # From UserService
         }
         expected_all = expected_standalone | expected_methods
 
         print(f"\nFound {len(functions)} functions: {func_names}")
 
         assert func_names == expected_all, (
-            f"Missing: {expected_all - func_names}, "
-            f"Extra: {func_names - expected_all}"
+            f"Missing: {expected_all - func_names}, " f"Extra: {func_names - expected_all}"
         )
 
     def test_method_deduplication_issue(self, python_graph) -> None:

@@ -117,9 +117,7 @@ async def _orphan_watchdog(shutdown_event: asyncio.Event) -> None:
             else:
                 # macOS/Windows fallback: check if stdin is readable
                 # When pipe closes, select returns it as "readable" but read returns empty
-                readable, _, exceptional = select.select(
-                    [sys.stdin], [], [sys.stdin], 0
-                )
+                readable, _, exceptional = select.select([sys.stdin], [], [sys.stdin], 0)
                 if exceptional:
                     logger.info("Stdin exceptional condition, shutting down")
                     shutdown_event.set()

@@ -27,7 +27,7 @@ class TestParseRuleFile:
     def test_parse_valid_rule(self, temp_dir: Path) -> None:
         """Test parsing a valid rule file."""
         rule_file = temp_dir / "100-test.mdc"
-        rule_file.write_text('''---
+        rule_file.write_text("""---
 description: Test rule
 globs: "**/*.py"
 ---
@@ -36,7 +36,7 @@ globs: "**/*.py"
 
 - Use snake_case for functions
 - Add docstrings
-''')
+""")
         result = parse_rule_file(rule_file)
 
         assert result is not None
@@ -61,12 +61,12 @@ globs: "**/*.py"
     def test_parse_default_globs(self, temp_dir: Path) -> None:
         """Test that missing globs defaults to **/*."""
         rule_file = temp_dir / "100-test.mdc"
-        rule_file.write_text('''---
+        rule_file.write_text("""---
 description: Test rule
 ---
 
 # Test
-''')
+""")
         result = parse_rule_file(rule_file)
 
         assert result is not None

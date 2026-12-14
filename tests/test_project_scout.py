@@ -26,16 +26,20 @@ def sample_mixed_project(temp_dir: Path) -> Path:
     (temp_dir / "config.js").write_text("module.exports = {};\n")
 
     # Config files
-    (temp_dir / "package.json").write_text(json.dumps({
-        "name": "test-project",
-        "dependencies": {
-            "express": "^4.18.0",
-            "react": "^18.0.0",
-        },
-        "devDependencies": {
-            "jest": "^29.0.0",
-        },
-    }))
+    (temp_dir / "package.json").write_text(
+        json.dumps(
+            {
+                "name": "test-project",
+                "dependencies": {
+                    "express": "^4.18.0",
+                    "react": "^18.0.0",
+                },
+                "devDependencies": {
+                    "jest": "^29.0.0",
+                },
+            }
+        )
+    )
     (temp_dir / "pyproject.toml").write_text("""
 [project]
 name = "test"
@@ -285,9 +289,7 @@ testpaths = ["libs"]
 
         return temp_dir
 
-    def test_detects_monorepo_packages_as_key_directories(
-        self, sample_monorepo: Path
-    ) -> None:
+    def test_detects_monorepo_packages_as_key_directories(self, sample_monorepo: Path) -> None:
         """Should detect nested packages in monorepo structure."""
         result = project_scout(sample_monorepo)
 
@@ -315,9 +317,7 @@ testpaths = ["libs"]
         assert "libs/core/pyproject.toml" in config_files_str
         assert "libs/langchain/pyproject.toml" in config_files_str
 
-    def test_detects_frameworks_from_nested_configs(
-        self, sample_monorepo: Path
-    ) -> None:
+    def test_detects_frameworks_from_nested_configs(self, sample_monorepo: Path) -> None:
         """Should detect frameworks from nested pyproject.toml files."""
         result = project_scout(sample_monorepo)
 
@@ -362,7 +362,9 @@ testpaths = ["libs"]
         assert result.is_monorepo is True
         lazy_steps = [s for s in result.next_steps if s.get("tool") == "LazyEmbeddingGraph"]
         assert len(lazy_steps) == 1
-        assert "load_scope" in lazy_steps[0]["description"] or "scoped" in lazy_steps[0]["description"]
+        assert (
+            "load_scope" in lazy_steps[0]["description"] or "scoped" in lazy_steps[0]["description"]
+        )
 
     def test_detects_python_packages_with_init(self, temp_dir: Path) -> None:
         """Should detect Python packages by __init__.py presence."""
@@ -546,18 +548,18 @@ my-cli = "my_package.cli:main"
 
         # If there's a get_impact suggestion, it should NOT contain "[script:"
         for query in impact_queries:
-            assert "[script:" not in query, (
-                f"get_impact suggestion should not use script-style entry: {query}"
-            )
+            assert (
+                "[script:" not in query
+            ), f"get_impact suggestion should not use script-style entry: {query}"
             # It should use the file path entry point
             if "on " in query:
                 # Extract the path after "on " and before " to"
                 after_on = query.split("on ", 1)[1]
                 path_part = after_on.split(" to")[0].strip()
                 # Should be a file path, not a script reference
-                assert path_part.endswith((".py", ".ts", ".js")) or "/" in path_part, (
-                    f"get_impact path should be a file path: {path_part}"
-                )
+                assert (
+                    path_part.endswith((".py", ".ts", ".js")) or "/" in path_part
+                ), f"get_impact path should be a file path: {path_part}"
 
     def test_get_impact_skipped_when_only_script_entries(self, temp_dir: Path) -> None:
         """H4: When only script-style entries exist, get_impact should be skipped."""
@@ -581,6 +583,6 @@ my-cli = "my_package.cli:main"
 
         # If there's any get_impact suggestion, it should NOT contain "[script:"
         for query in impact_queries:
-            assert "[script:" not in query, (
-                f"get_impact suggestion should not use script-style entry: {query}"
-            )
+            assert (
+                "[script:" not in query
+            ), f"get_impact suggestion should not use script-style entry: {query}"

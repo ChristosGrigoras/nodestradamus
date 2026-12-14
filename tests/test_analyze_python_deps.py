@@ -17,6 +17,7 @@ class TestExtractCalls:
     def test_extract_simple_function_call(self):
         """Test extracting simple function calls."""
         import ast
+
         code = "print('hello')"
         tree = ast.parse(code)
         calls = extract_calls(tree)
@@ -25,6 +26,7 @@ class TestExtractCalls:
     def test_extract_method_call(self):
         """Test extracting method calls."""
         import ast
+
         code = "obj.method()"
         tree = ast.parse(code)
         calls = extract_calls(tree)
@@ -33,6 +35,7 @@ class TestExtractCalls:
     def test_extract_multiple_calls(self):
         """Test extracting multiple function calls."""
         import ast
+
         code = """
 def foo():
     bar()
@@ -77,6 +80,7 @@ class TestAnalyzeFile:
     def test_analyze_nonexistent_file(self, temp_dir: Path):
         """Test handling nonexistent files."""
         import pytest
+
         with pytest.raises(FileNotFoundError):
             analyze_file(temp_dir / "nonexistent.py")
 

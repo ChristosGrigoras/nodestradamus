@@ -38,7 +38,9 @@ class TestSqlFieldExtraction:
         result = parse_file(FIXTURE_DIR / "schema.sql", FIXTURE_DIR)
 
         # Find the users table node
-        users_node = next((n for n in result.nodes if n.name == "users" and n.type == "table"), None)
+        users_node = next(
+            (n for n in result.nodes if n.name == "users" and n.type == "table"), None
+        )
         assert users_node is not None, "users table not found"
         assert users_node.fields is not None
 
@@ -51,7 +53,9 @@ class TestSqlFieldExtraction:
         """Should detect NOT NULL constraints when tree-sitter provides them."""
         result = parse_file(FIXTURE_DIR / "schema.sql", FIXTURE_DIR)
 
-        users_node = next((n for n in result.nodes if n.name == "users" and n.type == "table"), None)
+        users_node = next(
+            (n for n in result.nodes if n.name == "users" and n.type == "table"), None
+        )
         assert users_node is not None
         assert users_node.fields is not None
 
@@ -81,7 +85,9 @@ class TestTypescriptFieldExtraction:
 
         # Find the User class node (interfaces are parsed as classes)
         user_node = next((n for n in result.nodes if n.name == "User" and n.type == "class"), None)
-        assert user_node is not None, f"User interface not found. Nodes: {[n.name for n in result.nodes]}"
+        assert (
+            user_node is not None
+        ), f"User interface not found. Nodes: {[n.name for n in result.nodes]}"
 
         if user_node.fields:
             field_names = [f.name for f in user_node.fields]
@@ -97,7 +103,9 @@ class TestPythonFieldExtraction:
 
         # Find the User class
         user_node = next((n for n in result.nodes if n.name == "User" and n.type == "class"), None)
-        assert user_node is not None, f"User class not found. Nodes: {[n.name for n in result.nodes]}"
+        assert (
+            user_node is not None
+        ), f"User class not found. Nodes: {[n.name for n in result.nodes]}"
 
         # Fields may or may not be extracted depending on tree-sitter parsing
         # This is a basic test that parsing succeeds
@@ -115,7 +123,9 @@ class TestRustFieldExtraction:
 
         # Find the User struct
         user_node = next((n for n in result.nodes if n.name == "User" and n.type == "class"), None)
-        assert user_node is not None, f"User struct not found. Nodes: {[n.name for n in result.nodes]}"
+        assert (
+            user_node is not None
+        ), f"User struct not found. Nodes: {[n.name for n in result.nodes]}"
 
         if user_node.fields:
             field_names = [f.name for f in user_node.fields]
@@ -131,7 +141,9 @@ class TestJsonFieldExtraction:
 
         # Find the config node
         config_node = next((n for n in result.nodes if n.type == "config"), None)
-        assert config_node is not None, f"Config node not found. Nodes: {[(n.name, n.type) for n in result.nodes]}"
+        assert (
+            config_node is not None
+        ), f"Config node not found. Nodes: {[(n.name, n.type) for n in result.nodes]}"
 
         if config_node.fields:
             field_names = [f.name for f in config_node.fields]
@@ -151,7 +163,9 @@ class TestJsonFieldExtraction:
             if debug_field:
                 assert debug_field.type in ("boolean", "true")
 
-            max_conn_field = next((f for f in config_node.fields if f.name == "max_connections"), None)
+            max_conn_field = next(
+                (f for f in config_node.fields if f.name == "max_connections"), None
+            )
             if max_conn_field:
                 assert max_conn_field.type == "number"
 
@@ -164,11 +178,7 @@ class TestCrossLanguageAnalysis:
         graph = analyze_deps(FIXTURE_DIR, languages=["sql", "python", "typescript", "rust", "json"])
 
         # Check that some nodes have fields
-        [
-            (node_id, data)
-            for node_id, data in graph.nodes(data=True)
-            if data.get("fields")
-        ]
+        [(node_id, data) for node_id, data in graph.nodes(data=True) if data.get("fields")]
 
         # At least some nodes should have fields
         # (depending on tree-sitter parsing capabilities)

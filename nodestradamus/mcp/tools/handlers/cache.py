@@ -78,44 +78,56 @@ async def _run_info(repo_path: str, workspace_path: str | None) -> str:
         ws_embeddings = ws_cache_dir / "embeddings.npz"
         if ws_embeddings.exists():
             stat = ws_embeddings.stat()
-            cache_locations.append({
-                "location": "workspace",
-                "path": str(ws_embeddings),
-                "size_bytes": stat.st_size,
-                "size_human": _format_size(stat.st_size),
-                "modified": stat.st_mtime,
-                "repo_hash": get_repo_hash(repo_path),
-            })
+            cache_locations.append(
+                {
+                    "location": "workspace",
+                    "path": str(ws_embeddings),
+                    "size_bytes": stat.st_size,
+                    "size_human": _format_size(stat.st_size),
+                    "modified": stat.st_mtime,
+                    "repo_hash": get_repo_hash(repo_path),
+                }
+            )
 
     # Repo-local cache (fallback location)
     local_cache_dir = repo / ".nodestradamus"
     local_embeddings = local_cache_dir / "embeddings.npz"
     if local_embeddings.exists():
         stat = local_embeddings.stat()
-        cache_locations.append({
-            "location": "repo-local",
-            "path": str(local_embeddings),
-            "size_bytes": stat.st_size,
-            "size_human": _format_size(stat.st_size),
-            "modified": stat.st_mtime,
-        })
+        cache_locations.append(
+            {
+                "location": "repo-local",
+                "path": str(local_embeddings),
+                "size_bytes": stat.st_size,
+                "size_human": _format_size(stat.st_size),
+                "modified": stat.st_mtime,
+            }
+        )
 
     if not cache_locations:
-        return json.dumps({
-            "status": "no_cache",
-            "repo_path": str(repo),
-            "message": "No embedding cache found for this repository",
-            "checked_locations": {
-                "workspace": str(get_cache_dir(workspace_path, repo_path)) if workspace_path else None,
-                "repo_local": str(local_embeddings),
+        return json.dumps(
+            {
+                "status": "no_cache",
+                "repo_path": str(repo),
+                "message": "No embedding cache found for this repository",
+                "checked_locations": {
+                    "workspace": (
+                        str(get_cache_dir(workspace_path, repo_path)) if workspace_path else None
+                    ),
+                    "repo_local": str(local_embeddings),
+                },
             },
-        }, indent=2)
+            indent=2,
+        )
 
-    return json.dumps({
-        "status": "found",
-        "repo_path": str(repo),
-        "caches": cache_locations,
-    }, indent=2)
+    return json.dumps(
+        {
+            "status": "found",
+            "repo_path": str(repo),
+            "caches": cache_locations,
+        },
+        indent=2,
+    )
 
 
 async def _run_clear(repo_path: str, workspace_path: str | None) -> str:
@@ -139,14 +151,17 @@ async def _run_clear(repo_path: str, workspace_path: str | None) -> str:
             try:
                 size = _get_dir_size(ws_cache_dir)
                 shutil.rmtree(ws_cache_dir)
-                cleared.append({
-                    "location": "workspace",
-                    "path": str(ws_cache_dir),
-                    "size_cleared": _format_size(size),
-                })
+                cleared.append(
+                    {
+                        "location": "workspace",
+                        "path": str(ws_cache_dir),
+                        "size_cleared": _format_size(size),
+                    }
+                )
                 # Unregister from workspace registry
                 try:
                     from nodestradamus.utils.registry import unregister_analysis
+
                     unregister_analysis(workspace_path, repo_path)
                 except ImportError:
                     pass
@@ -159,20 +174,25 @@ async def _run_clear(repo_path: str, workspace_path: str | None) -> str:
         try:
             size = _get_dir_size(local_cache_dir)
             shutil.rmtree(local_cache_dir)
-            cleared.append({
-                "location": "repo-local",
-                "path": str(local_cache_dir),
-                "size_cleared": _format_size(size),
-            })
+            cleared.append(
+                {
+                    "location": "repo-local",
+                    "path": str(local_cache_dir),
+                    "size_cleared": _format_size(size),
+                }
+            )
         except Exception as e:
             errors.append(f"Failed to clear repo-local cache: {e}")
 
     if not cleared and not errors:
-        return json.dumps({
-            "status": "no_cache",
-            "repo_path": str(repo),
-            "message": "No cache found to clear",
-        }, indent=2)
+        return json.dumps(
+            {
+                "status": "no_cache",
+                "repo_path": str(repo),
+                "message": "No cache found to clear",
+            },
+            indent=2,
+        )
 
     result: dict[str, Any] = {
         "status": "cleared" if cleared else "error",
@@ -201,6 +221,7 @@ async def _run_list(workspace_path: str) -> str:
     registry_repos: dict[str, str] = {}
     try:
         from nodestradamus.utils.registry import load_registry
+
         registry = load_registry(workspace_path)
         for repo_hash, entry in registry.get("repos", {}).items():
             registry_repos[repo_hash] = entry.get("path", "unknown")
@@ -208,12 +229,15 @@ async def _run_list(workspace_path: str) -> str:
         pass
 
     if not cache_root.exists():
-        return json.dumps({
-            "status": "empty",
-            "workspace": str(workspace),
-            "message": "No caches found in this workspace",
-            "cache_directory": str(cache_root),
-        }, indent=2)
+        return json.dumps(
+            {
+                "status": "empty",
+                "workspace": str(workspace),
+                "message": "No caches found in this workspace",
+                "cache_directory": str(cache_root),
+            },
+            indent=2,
+        )
 
     caches: list[dict[str, Any]] = []
 

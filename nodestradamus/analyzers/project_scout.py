@@ -170,9 +170,7 @@ def project_scout(repo_path: str | Path) -> ProjectMetadata:
     readme_hints, recommended_scope = _parse_readme_hints(repo)
 
     # Classify project type (Phase 3)
-    project_type = _classify_project_type(
-        repo, packages, config_files, entry_points, key_dirs
-    )
+    project_type = _classify_project_type(repo, packages, config_files, entry_points, key_dirs)
 
     # Override project_type if monorepo detected
     if is_monorepo:
@@ -369,7 +367,9 @@ def _parse_pyproject_scripts(pyproject: Path, existing: list[str]) -> list[str]:
 
         in_scripts_section = False
         for line in content.split("\n"):
-            if re.match(r'\[(?:tool\.poetry\.scripts|project\.scripts|project\.gui-scripts)\]', line):
+            if re.match(
+                r"\[(?:tool\.poetry\.scripts|project\.scripts|project\.gui-scripts)\]", line
+            ):
                 in_scripts_section = True
                 continue
             elif line.startswith("["):
@@ -609,9 +609,7 @@ def _classify_project_type(
                 is_lib_like = True
             # App indicators (has scripts like start, dev, serve)
             scripts = data.get("scripts", {})
-            if any(
-                script in scripts for script in ["start", "dev", "serve", "build:app"]
-            ):
+            if any(script in scripts for script in ["start", "dev", "serve", "build:app"]):
                 is_app_like = True
             # Framework indicators
             deps = {
@@ -626,7 +624,11 @@ def _classify_project_type(
 
     # Entry point heuristics
     app_entry_points = ["main.py", "app.py", "server.py", "cli.py", "run.py"]
-    if any(ep in entry_points or ep.endswith(f"/{ep}") for ep in app_entry_points for ep in entry_points):
+    if any(
+        ep in entry_points or ep.endswith(f"/{ep}")
+        for ep in app_entry_points
+        for ep in entry_points
+    ):
         is_app_like = True
 
     # Presence of key directories
@@ -736,7 +738,8 @@ def _find_key_directories(repo: Path) -> list[str]:
                 dir_str = str(rel_path) + "/"
                 if dir_str not in key_dirs and dir_str not in dir_file_counts:
                     file_count = sum(
-                        1 for _ in parent.rglob("*")
+                        1
+                        for _ in parent.rglob("*")
                         if _.suffix in (".ts", ".tsx", ".js", ".jsx") and not _should_skip(_, repo)
                     )
                     dir_file_counts[dir_str] = file_count
@@ -872,11 +875,13 @@ def _detect_packages(repo: Path) -> list[PackageInfo]:
         if not name:
             name = pkg_dir.name
 
-        packages.append(PackageInfo(
-            name=name,
-            path=rel_path,
-            language="python",
-        ))
+        packages.append(
+            PackageInfo(
+                name=name,
+                path=rel_path,
+                language="python",
+            )
+        )
 
     # Find JS/TS packages (directories with package.json)
     for pkg_json in repo.rglob("package.json"):
@@ -902,11 +907,13 @@ def _detect_packages(repo: Path) -> list[PackageInfo]:
         # Determine if TypeScript or JavaScript
         lang = "typescript" if (pkg_dir / "tsconfig.json").exists() else "javascript"
 
-        packages.append(PackageInfo(
-            name=name,
-            path=rel_path,
-            language=lang,
-        ))
+        packages.append(
+            PackageInfo(
+                name=name,
+                path=rel_path,
+                language=lang,
+            )
+        )
 
     # Sort by path for consistent ordering
     packages.sort(key=lambda p: p.path)
@@ -925,6 +932,7 @@ def _extract_python_package_name(pyproject_path: Path) -> str | None:
 
         # Look for [project] name or [tool.poetry] name
         import re
+
         # Match name = "package-name" or name = 'package-name'
         match = re.search(r'^\s*name\s*=\s*["\']([^"\']+)["\']', content, re.MULTILINE)
         if match:
@@ -1001,14 +1009,18 @@ def _detect_frameworks(repo: Path, config_files: list[str]) -> list[str]:
 
     # Check pyproject.toml (root)
     if "pyproject.toml" in config_files:
-        python_deps.update(_detect_python_deps_from_toml(repo / "pyproject.toml", python_framework_keywords))
+        python_deps.update(
+            _detect_python_deps_from_toml(repo / "pyproject.toml", python_framework_keywords)
+        )
 
     # Check all nested pyproject.toml files (monorepo support)
     for config in config_files:
         if config.endswith("pyproject.toml") and config != "pyproject.toml":
             toml_path = repo / config
             if toml_path.exists():
-                python_deps.update(_detect_python_deps_from_toml(toml_path, python_framework_keywords))
+                python_deps.update(
+                    _detect_python_deps_from_toml(toml_path, python_framework_keywords)
+                )
 
     # Also scan for any pyproject.toml not in config_files list (in case they were truncated)
     for toml_file in repo.rglob("pyproject.toml"):
@@ -1017,7 +1029,11 @@ def _detect_frameworks(repo: Path, config_files: list[str]) -> list[str]:
 
     # Check requirements.txt
     if "requirements.txt" in config_files:
-        python_deps.update(_detect_python_deps_from_requirements(repo / "requirements.txt", python_framework_keywords))
+        python_deps.update(
+            _detect_python_deps_from_requirements(
+                repo / "requirements.txt", python_framework_keywords
+            )
+        )
 
     # Add Python frameworks, sorted
     frameworks.extend(sorted(python_deps))
@@ -1164,8 +1180,16 @@ def _has_tests(repo: Path) -> bool:
                 return True
 
     # Check for JS/TS test files (*.test.ts, *.spec.ts, *.test.js, *.spec.js)
-    for pattern in ["*.test.ts", "*.spec.ts", "*.test.tsx", "*.spec.tsx",
-                    "*.test.js", "*.spec.js", "*.test.jsx", "*.spec.jsx"]:
+    for pattern in [
+        "*.test.ts",
+        "*.spec.ts",
+        "*.test.tsx",
+        "*.spec.tsx",
+        "*.test.js",
+        "*.spec.js",
+        "*.test.jsx",
+        "*.spec.jsx",
+    ]:
         for path in repo.rglob(pattern):
             if not _should_skip(path, repo):
                 return True
@@ -1220,7 +1244,8 @@ def _generate_recommendations(
     if entry_points:
         # Filter to entries that look like file paths (not [script:...] style)
         file_path_entries = [
-            e for e in entry_points
+            e
+            for e in entry_points
             if not e.startswith("[script:")
             and (e.endswith((".py", ".ts", ".js", ".tsx", ".jsx", ".rs", ".sh")) or "/" in e)
         ]

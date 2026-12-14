@@ -42,14 +42,9 @@ def alias_project(temp_dir: Path) -> Path:
     (temp_dir / "src" / "lib").mkdir()
     (temp_dir / "src" / "utils").mkdir()
 
-    (temp_dir / "src" / "lib" / "helpers.ts").write_text(
-        "export function helper() {}"
-    )
-    (temp_dir / "src" / "utils" / "index.ts").write_text(
-        "export function util() {}"
-    )
-    (temp_dir / "src" / "app.ts").write_text(
-        """
+    (temp_dir / "src" / "lib" / "helpers.ts").write_text("export function helper() {}")
+    (temp_dir / "src" / "utils" / "index.ts").write_text("export function util() {}")
+    (temp_dir / "src" / "app.ts").write_text("""
 import { helper } from "@/lib/helpers";
 import { util } from "@utils";
 import { another } from "@lib/helpers";
@@ -58,8 +53,7 @@ export function main() {
     helper();
     util();
 }
-"""
-    )
+""")
 
     return temp_dir
 
@@ -153,9 +147,7 @@ class TestResolveImportPath:
         filepath = alias_project / "src" / "app.ts"
         resolver = PathAliasResolver(alias_project)
 
-        resolved = resolve_import_path(
-            "./lib/helpers", filepath, alias_project, resolver
-        )
+        resolved = resolve_import_path("./lib/helpers", filepath, alias_project, resolver)
         assert resolved is not None
         assert "lib/helpers" in resolved
 
@@ -164,9 +156,7 @@ class TestResolveImportPath:
         filepath = alias_project / "src" / "app.ts"
         resolver = PathAliasResolver(alias_project)
 
-        resolved = resolve_import_path(
-            "@/lib/helpers", filepath, alias_project, resolver
-        )
+        resolved = resolve_import_path("@/lib/helpers", filepath, alias_project, resolver)
         assert resolved is not None
         assert "lib/helpers" in resolved
         assert resolved.endswith(".ts")
@@ -258,17 +248,14 @@ class TestAnalyzeDirectoryWithAliases:
         result = analyze_directory(sample_ts_aliases_dir)
 
         # Find edges from Button.tsx
-        button_edges = [
-            e for e in result["edges"] if "Button" in e.get("from", "")
-        ]
+        button_edges = [e for e in result["edges"] if "Button" in e.get("from", "")]
 
         # Should have a resolved edge to lib/utils.ts
         resolved_utils = [
             e for e in button_edges if e.get("resolved") and "utils" in e.get("to", "")
         ]
         assert len(resolved_utils) > 0, (
-            f"Expected resolved edge to utils.ts from Button.tsx. "
-            f"Button edges: {button_edges}"
+            f"Expected resolved edge to utils.ts from Button.tsx. " f"Button edges: {button_edges}"
         )
 
     def test_all_internal_imports_resolved(self, sample_ts_aliases_dir: Path) -> None:
@@ -291,8 +278,7 @@ class TestAnalyzeDirectoryWithAliases:
         ]
 
         assert len(unresolved_internal) == 0, (
-            f"Expected all @/ imports to be resolved. "
-            f"Unresolved: {unresolved_internal}"
+            f"Expected all @/ imports to be resolved. " f"Unresolved: {unresolved_internal}"
         )
 
     def test_utils_has_dependents(self, sample_ts_aliases_dir: Path) -> None:
@@ -304,15 +290,12 @@ class TestAnalyzeDirectoryWithAliases:
 
         # Find edges pointing to utils.ts
         utils_dependents = [
-            e
-            for e in result["edges"]
-            if "utils" in e.get("to", "") and e.get("resolved")
+            e for e in result["edges"] if "utils" in e.get("to", "") and e.get("resolved")
         ]
 
         # Button.tsx, Card.tsx, and app.tsx all import utils
         assert len(utils_dependents) >= 3, (
-            f"Expected at least 3 files importing utils.ts. "
-            f"Found: {utils_dependents}"
+            f"Expected at least 3 files importing utils.ts. " f"Found: {utils_dependents}"
         )
 
     def test_metadata_shows_resolved_config(self, sample_ts_aliases_dir: Path) -> None:

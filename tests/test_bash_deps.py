@@ -104,18 +104,14 @@ class TestBashAnalyzeDeps:
     def test_bash_graph_has_functions(self) -> None:
         """Graph should contain function nodes."""
         graph = analyze_deps(FIXTURE_DIR, languages=["bash"])
-        function_nodes = [
-            n for n, data in graph.nodes(data=True)
-            if data.get("type") == "function"
-        ]
+        function_nodes = [n for n, data in graph.nodes(data=True) if data.get("type") == "function"]
         assert len(function_nodes) >= 5  # Multiple functions across files
 
     def test_bash_graph_has_imports(self) -> None:
         """Graph should contain import edges."""
         graph = analyze_deps(FIXTURE_DIR, languages=["bash"])
         import_edges = [
-            (u, v) for u, v, data in graph.edges(data=True)
-            if data.get("type") == "imports"
+            (u, v) for u, v, data in graph.edges(data=True) if data.get("type") == "imports"
         ]
         # Should have at least some import edges from source commands
         assert len(import_edges) >= 1

@@ -131,7 +131,9 @@ def merge_graphs(graphs: list[tuple[dict[str, Any], str]]) -> dict[str, Any]:
     }
 
 
-def find_cross_language_connections(graphs: list[tuple[dict[str, Any], str]]) -> list[dict[str, Any]]:
+def find_cross_language_connections(
+    graphs: list[tuple[dict[str, Any], str]],
+) -> list[dict[str, Any]]:
     """Find connections between files in different language graphs.
 
     Uses co-occurrence data to link Python and TypeScript files that
@@ -171,14 +173,16 @@ def find_cross_language_connections(graphs: list[tuple[dict[str, Any], str]]) ->
 
         # Cross-language connection
         if (from_is_py and to_is_ts) or (from_is_ts and to_is_py):
-            cross_edges.append({
-                "from": from_file,
-                "to": to_file,
-                "type": "co-occurs-cross-language",
-                "source": "merged",
-                "strength": edge.get("strength", 0),
-                "count": edge.get("count", 0),
-            })
+            cross_edges.append(
+                {
+                    "from": from_file,
+                    "to": to_file,
+                    "type": "co-occurs-cross-language",
+                    "source": "merged",
+                    "strength": edge.get("strength", 0),
+                    "count": edge.get("count", 0),
+                }
+            )
 
     return cross_edges
 
