@@ -62,16 +62,16 @@ def unrelated_func():
 ''')
 
     # Consumer 1
-    (tmp_path / "consumer1.py").write_text('''
+    (tmp_path / "consumer1.py").write_text("""
 from utils import parse_file, SKIP_DIRS
 
 def main():
     result = parse_file("test.txt")
     print(result)
-''')
+""")
 
     # Consumer 2
-    (tmp_path / "consumer2.py").write_text('''
+    (tmp_path / "consumer2.py").write_text("""
 from utils import parse_file, MAX_RETRIES
 
 def run():
@@ -80,15 +80,15 @@ def run():
             return parse_file("data.json")
         except Exception:
             continue
-''')
+""")
 
     # Consumer 3 (only uses parse_file)
-    (tmp_path / "consumer3.py").write_text('''
+    (tmp_path / "consumer3.py").write_text("""
 from utils import parse_file
 
 def execute():
     return parse_file("config.yaml")
-''')
+""")
 
     # Duplicate code in another file
     (tmp_path / "other_utils.py").write_text('''
@@ -107,7 +107,7 @@ def another_func():
 @pytest.fixture
 def typescript_repo(tmp_path: Path) -> Path:
     """Create a TypeScript repo with constants and functions."""
-    (tmp_path / "config.ts").write_text('''
+    (tmp_path / "config.ts").write_text("""
 export const API_URL = "https://api.example.com";
 export const MAX_CONNECTIONS = 100;
 
@@ -127,15 +127,15 @@ function validateRequest(endpoint: string): Promise<void> {
     }
     return Promise.resolve();
 }
-''')
+""")
 
-    (tmp_path / "client.ts").write_text('''
+    (tmp_path / "client.ts").write_text("""
 import { fetchData, API_URL } from "./config";
 
 export function getData(): Promise<any> {
     return fetchData("/users");
 }
-''')
+""")
 
     return tmp_path
 
@@ -191,25 +191,25 @@ class TestDuplicateDetection:
 
     def test_normalize_code_strips_comments(self) -> None:
         """Test that comments are stripped during normalization."""
-        code = '''
+        code = """
 # This is a comment
 def foo():
     # Another comment
     return 42  # inline comment
-'''
+"""
         normalized = _normalize_code(code)
         assert "comment" not in normalized
         assert "def foo():" in normalized
 
     def test_normalize_code_strips_multiline_comments(self) -> None:
         """Test that multiline comments are stripped."""
-        code = '''
+        code = """
 /* This is a
    multiline comment */
 function bar() {
     return 42;
 }
-'''
+"""
         normalized = _normalize_code(code)
         assert "multiline" not in normalized
         assert "function bar()" in normalized
@@ -396,29 +396,28 @@ class TestEdgeCases:
 
     def test_file_with_only_constants(self, tmp_path: Path) -> None:
         """Test file with only constants, no functions."""
-        (tmp_path / "constants.py").write_text('''
+        (tmp_path / "constants.py").write_text("""
 API_KEY = "secret"
 DEBUG_MODE = True
 MAX_SIZE = 1000
-''')
+""")
 
         G = analyze_deps(tmp_path)
         # Should have constant nodes
         constant_nodes = [
-            attrs for _, attrs in G.nodes(data=True)
-            if attrs.get("type") == "constant"
+            attrs for _, attrs in G.nodes(data=True) if attrs.get("type") == "constant"
         ]
         assert len(constant_nodes) >= 2
 
     def test_circular_calls(self, tmp_path: Path) -> None:
         """Test handling of circular function calls."""
-        (tmp_path / "circular.py").write_text('''
+        (tmp_path / "circular.py").write_text("""
 def func_a():
     return func_b()
 
 def func_b():
     return func_a()
-''')
+""")
 
         analyze_deps(tmp_path)
         clusters = cluster_functions_in_file(tmp_path, "circular.py")

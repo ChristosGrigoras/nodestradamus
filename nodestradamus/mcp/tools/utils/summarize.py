@@ -197,9 +197,7 @@ def summarize_cooccurrence(G: nx.Graph, top_n_count: int = 20) -> dict[str, Any]
         for strength, source, target, count in top_pairs_heap
     ]
 
-    hotspots = [
-        {"file": f, "co_changes": count} for f, count in file_counts.most_common(15)
-    ]
+    hotspots = [{"file": f, "co_changes": count} for f, count in file_counts.most_common(15)]
 
     return {
         "summary": meta,

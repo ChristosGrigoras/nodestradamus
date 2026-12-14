@@ -158,11 +158,9 @@ async def handle_analyze_deps(arguments: dict[str, Any]) -> str:
     graph_build_ms = (time.perf_counter() - start) * 1000
 
     # Count files processed
-    files_processed = len({
-        attrs.get("file", "")
-        for _, attrs in G.nodes(data=True)
-        if attrs.get("file")
-    })
+    files_processed = len(
+        {attrs.get("file", "") for _, attrs in G.nodes(data=True) if attrs.get("file")}
+    )
 
     if full_graph:
         graph_json = digraph_to_json(G)
@@ -286,14 +284,10 @@ async def handle_get_impact(arguments: dict[str, Any]) -> str:
             target_file = file_path.lstrip("./")
 
             # Get symbol usage
-            symbol_usage = await asyncio.to_thread(
-                _get_symbol_usage, G, target_file
-            )
+            symbol_usage = await asyncio.to_thread(_get_symbol_usage, G, target_file)
 
             # Get breaking changes
-            breaking_changes = await asyncio.to_thread(
-                _get_breaking_changes, G, target_file
-            )
+            breaking_changes = await asyncio.to_thread(_get_breaking_changes, G, target_file)
 
             # Find duplicate code blocks
             duplicates = await asyncio.to_thread(

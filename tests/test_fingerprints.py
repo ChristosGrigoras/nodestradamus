@@ -70,8 +70,6 @@ class TestFindSimilar:
     def test_line_range_filters_nodes(self, tmp_path: Path) -> None:
         """Should restrict scope when line_start/line_end provided."""
         (tmp_path / "a.py").write_text("def f(): pass\n\ndef g(): pass\n\ndef h(): g()")
-        result = find_similar(
-            tmp_path, "a.py", line_start=1, line_end=2, top_k=5, use_cache=False
-        )
+        result = find_similar(tmp_path, "a.py", line_start=1, line_end=2, top_k=5, use_cache=False)
         assert "summary" in result
         assert result["summary"]["line_range"] == [1, 2]

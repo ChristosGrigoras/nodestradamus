@@ -103,10 +103,11 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
             "languages": scout_result.languages,
             "frameworks": scout_result.frameworks,
             "is_monorepo": scout_result.is_monorepo,
-            "packages": [
-                {"name": p.name, "path": p.path}
-                for p in scout_result.packages[:10]
-            ] if scout_result.packages else [],
+            "packages": (
+                [{"name": p.name, "path": p.path} for p in scout_result.packages[:10]]
+                if scout_result.packages
+                else []
+            ),
             "key_directories": scout_result.key_directories,
         }
     }
@@ -140,11 +141,13 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
     for node, score in pr_ranked:
         file_path = G.nodes[node].get("file", "")
         if file_path:
-            critical_files.append({
-                "node": short_name(node),
-                "file": file_path,
-                "importance": round(score, 6),
-            })
+            critical_files.append(
+                {
+                    "node": short_name(node),
+                    "file": file_path,
+                    "importance": round(score, 6),
+                }
+            )
             if file_path not in critical_paths:
                 critical_paths.append(file_path)
     report["inferred_facets"]["critical_files"] = critical_files
@@ -157,11 +160,13 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
     for node, score in bw_ranked:
         file_path = G.nodes[node].get("file", "")
         if file_path:
-            bottlenecks.append({
-                "node": short_name(node),
-                "file": file_path,
-                "betweenness": round(score, 6),
-            })
+            bottlenecks.append(
+                {
+                    "node": short_name(node),
+                    "file": file_path,
+                    "betweenness": round(score, 6),
+                }
+            )
             if file_path not in bottleneck_paths:
                 bottleneck_paths.append(file_path)
     report["inferred_facets"]["bottlenecks"] = bottlenecks
@@ -176,10 +181,12 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
                 file_path = G.nodes[node].get("file", "")
                 if file_path:
                     files_in_cycle.add(file_path)
-            formatted_cycles.append({
-                "length": len(cycle),
-                "files": sorted(files_in_cycle),
-            })
+            formatted_cycles.append(
+                {
+                    "length": len(cycle),
+                    "files": sorted(files_in_cycle),
+                }
+            )
         report["inferred_facets"]["cycles"] = {
             "count": len(cycles),
             "samples": formatted_cycles,
@@ -253,10 +260,7 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
                 f"Start by documenting the most critical files: {', '.join(critical_paths[:3])}"
             )
 
-    covered_count = sum(
-        1 for v in report.get("coverage", {}).values()
-        if v.get("is_covered")
-    )
+    covered_count = sum(1 for v in report.get("coverage", {}).values() if v.get("is_covered"))
     total_hotspots = len(all_hotspot_paths)
 
     if existing_rules and total_hotspots > 0:
@@ -274,16 +278,12 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
     gaps = report.get("gaps", [])
     if gaps:
         top_gaps = [g["path"] for g in gaps[:5]]
-        recommendations.append(
-            f"Top undocumented hotspots: {', '.join(top_gaps)}"
-        )
+        recommendations.append(f"Top undocumented hotspots: {', '.join(top_gaps)}")
 
     stale = report.get("stale", [])
     if stale:
         stale_paths = [s["path"] for s in stale[:3]]
-        recommendations.append(
-            f"Fix stale references: {', '.join(stale_paths)}"
-        )
+        recommendations.append(f"Fix stale references: {', '.join(stale_paths)}")
 
     if include_cycles:
         cycle_info = report["inferred_facets"].get("cycles", {})
@@ -312,7 +312,9 @@ async def handle_compare_rules(arguments: dict[str, Any]) -> str:
         "covered_count": covered_count,
         "gaps_count": len(gaps),
         "stale_count": len(stale),
-        "coverage_percent": round(covered_count / total_hotspots * 100, 1) if total_hotspots > 0 else 0,
+        "coverage_percent": (
+            round(covered_count / total_hotspots * 100, 1) if total_hotspots > 0 else 0
+        ),
     }
 
     return json.dumps(report, indent=2)

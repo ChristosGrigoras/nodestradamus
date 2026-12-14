@@ -475,16 +475,20 @@ def find_stale_references(
                     # Check if any sibling starts with this name
                     name = full_path.name
                     if not any(p.name.startswith(name.split(".")[0]) for p in parent.iterdir()):
-                        stale.append({
+                        stale.append(
+                            {
+                                "rule": rule.file,
+                                "path": code_path,
+                                "source": rule.source,
+                            }
+                        )
+                else:
+                    stale.append(
+                        {
                             "rule": rule.file,
                             "path": code_path,
                             "source": rule.source,
-                        })
-                else:
-                    stale.append({
-                        "rule": rule.file,
-                        "path": code_path,
-                        "source": rule.source,
-                    })
+                        }
+                    )
 
     return stale

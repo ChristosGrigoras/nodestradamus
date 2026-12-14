@@ -304,7 +304,7 @@ def _parse_json_pair(node: Node) -> FieldInfo | None:
         if child.type == "string":
             if key is None:
                 # First string is the key
-                key = child.text.decode().strip('"\'')
+                key = child.text.decode().strip("\"'")
             else:
                 # String value
                 value_type = "string"

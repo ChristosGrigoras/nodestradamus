@@ -1,6 +1,5 @@
 """Tests for analyze_git_cooccurrence.py."""
 
-
 from nodestradamus.scripts.analyze_git_cooccurrence import (
     build_graph,
     calculate_cooccurrence,

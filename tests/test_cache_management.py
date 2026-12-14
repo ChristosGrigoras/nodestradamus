@@ -345,6 +345,7 @@ class TestCacheManagementIntegration:
 
         # Manually remove cache (as the tool would do)
         import shutil
+
         shutil.rmtree(cache_dir)
 
         assert not cache_dir.exists()

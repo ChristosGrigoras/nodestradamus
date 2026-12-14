@@ -23,7 +23,10 @@ from typing import Any
 # Regex patterns for TypeScript/JavaScript
 IMPORT_PATTERNS = [
     # ES modules: import { x } from 'module'
-    re.compile(r"""import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)?\s*(?:,\s*(?:\{[^}]*\}|\*\s+as\s+\w+|\w+))?\s*from\s*['"]([^'"]+)['"]""", re.MULTILINE),
+    re.compile(
+        r"""import\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)?\s*(?:,\s*(?:\{[^}]*\}|\*\s+as\s+\w+|\w+))?\s*from\s*['"]([^'"]+)['"]""",
+        re.MULTILINE,
+    ),
     # Side-effect imports: import 'module'
     re.compile(r"""import\s+['"]([^'"]+)['"]""", re.MULTILINE),
     # CommonJS require: require('module')
@@ -33,14 +36,11 @@ IMPORT_PATTERNS = [
 ]
 
 # Pattern for function/class definitions
-FUNCTION_PATTERN = re.compile(
-    r"""(?:export\s+)?(?:async\s+)?function\s+(\w+)""", re.MULTILINE
-)
-CLASS_PATTERN = re.compile(
-    r"""(?:export\s+)?class\s+(\w+)(?:\s+extends\s+(\w+))?""", re.MULTILINE
-)
+FUNCTION_PATTERN = re.compile(r"""(?:export\s+)?(?:async\s+)?function\s+(\w+)""", re.MULTILINE)
+CLASS_PATTERN = re.compile(r"""(?:export\s+)?class\s+(\w+)(?:\s+extends\s+(\w+))?""", re.MULTILINE)
 ARROW_FUNCTION_PATTERN = re.compile(
-    r"""(?:export\s+)?(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[^=])\s*=>""", re.MULTILINE
+    r"""(?:export\s+)?(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[^=])\s*=>""",
+    re.MULTILINE,
 )
 
 EXTENSIONS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
@@ -60,31 +60,37 @@ def extract_definitions(source: str, filepath: Path) -> list[dict[str, Any]]:
 
     # Find functions
     for match in FUNCTION_PATTERN.finditer(source):
-        line_no = source[:match.start()].count("\n") + 1
-        definitions.append({
-            "name": f"{filepath}::{match.group(1)}",
-            "type": "function",
-            "line": line_no,
-        })
+        line_no = source[: match.start()].count("\n") + 1
+        definitions.append(
+            {
+                "name": f"{filepath}::{match.group(1)}",
+                "type": "function",
+                "line": line_no,
+            }
+        )
 
     # Find arrow functions
     for match in ARROW_FUNCTION_PATTERN.finditer(source):
-        line_no = source[:match.start()].count("\n") + 1
-        definitions.append({
-            "name": f"{filepath}::{match.group(1)}",
-            "type": "function",
-            "line": line_no,
-        })
+        line_no = source[: match.start()].count("\n") + 1
+        definitions.append(
+            {
+                "name": f"{filepath}::{match.group(1)}",
+                "type": "function",
+                "line": line_no,
+            }
+        )
 
     # Find classes
     for match in CLASS_PATTERN.finditer(source):
-        line_no = source[:match.start()].count("\n") + 1
-        definitions.append({
-            "name": f"{filepath}::{match.group(1)}",
-            "type": "class",
-            "line": line_no,
-            "extends": match.group(2) if match.group(2) else None,
-        })
+        line_no = source[: match.start()].count("\n") + 1
+        definitions.append(
+            {
+                "name": f"{filepath}::{match.group(1)}",
+                "type": "class",
+                "line": line_no,
+                "extends": match.group(2) if match.group(2) else None,
+            }
+        )
 
     return definitions
 
@@ -137,12 +143,14 @@ def analyze_file(filepath: Path, base_dir: Path) -> dict[str, Any]:
     edges = []
     for import_path in imports:
         resolved = resolve_import(import_path, filepath, base_dir)
-        edges.append({
-            "from": str(rel_path),
-            "to": resolved if resolved else import_path,
-            "type": "imports",
-            "resolved": resolved is not None,
-        })
+        edges.append(
+            {
+                "from": str(rel_path),
+                "to": resolved if resolved else import_path,
+                "type": "imports",
+                "resolved": resolved is not None,
+            }
+        )
 
     return {
         "definitions": definitions,
@@ -207,12 +215,14 @@ def analyze_directory(directory: Path) -> dict[str, Any]:
     for node in nodes:
         if node["type"] == "class" and node.get("extends"):
             parent = node["extends"]
-            edges.append({
-                "from": node["id"],
-                "to": defined_names.get(parent, parent),
-                "type": "extends",
-                "resolved": parent in defined_names,
-            })
+            edges.append(
+                {
+                    "from": node["id"],
+                    "to": defined_names.get(parent, parent),
+                    "type": "extends",
+                    "resolved": parent in defined_names,
+                }
+            )
 
     # Update edges to use ts: prefix for file-level imports
     updated_edges = []

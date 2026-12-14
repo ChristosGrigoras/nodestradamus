@@ -62,7 +62,7 @@ if __name__ == "__main__":
 def sample_typescript_file(temp_dir: Path) -> Path:
     """Create a sample TypeScript file for testing."""
     filepath = temp_dir / "sample.ts"
-    filepath.write_text('''
+    filepath.write_text("""
 import { User } from './models/user';
 import * as utils from './utils';
 
@@ -92,7 +92,7 @@ async function fetchData(url: string): Promise<any> {
     const response = await fetch(url);
     return response.json();
 }
-''')
+""")
     return filepath
 
 
@@ -103,7 +103,7 @@ def sample_rules_dir(temp_dir: Path) -> Path:
     rules_dir.mkdir(parents=True)
 
     # Create a valid rule file
-    (rules_dir / "100-python.mdc").write_text('''---
+    (rules_dir / "100-python.mdc").write_text("""---
 description: Python coding conventions
 globs: "**/*.py"
 alwaysApply: false
@@ -115,10 +115,10 @@ alwaysApply: false
 - Use snake_case for functions
 - Use PascalCase for classes
 - Add type hints to all functions
-''')
+""")
 
     # Create another rule file
-    (rules_dir / "200-project.mdc").write_text('''---
+    (rules_dir / "200-project.mdc").write_text("""---
 description: Project-specific conventions
 globs: "**/*"
 alwaysApply: true
@@ -131,7 +131,7 @@ This is a sample project.
 
 ## Conventions
 - Follow the team style guide
-''')
+""")
 
     return rules_dir
 

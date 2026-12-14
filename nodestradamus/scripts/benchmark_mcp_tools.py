@@ -142,9 +142,7 @@ async def benchmark_get_impact(repo_path: str, iterations: int = 3) -> dict:
 
         # MCP handler call
         start = time.perf_counter()
-        _ = await handle_get_impact(
-            {"repo_path": repo_path, "file_path": target_file, "depth": 2}
-        )
+        _ = await handle_get_impact({"repo_path": repo_path, "file_path": target_file, "depth": 2})
         results["mcp_times"].append(time.perf_counter() - start)
 
     results["direct_avg"] = sum(results["direct_times"]) / len(results["direct_times"])
@@ -173,8 +171,8 @@ async def benchmark_json_serialization(repo_path: str) -> dict:
         _ = json.dumps(data, indent=2)
         results["serialization_times"].append(time.perf_counter() - start)
 
-    results["serialization_avg"] = (
-        sum(results["serialization_times"]) / len(results["serialization_times"])
+    results["serialization_avg"] = sum(results["serialization_times"]) / len(
+        results["serialization_times"]
     )
     return results
 
@@ -283,7 +281,16 @@ async def run_benchmarks(repo_path: str, iterations: int = 3) -> dict:
         b.get("overhead_pct", 0)
         for b in results["benchmarks"].values()
         if isinstance(b, dict) and "overhead_pct" in b
-    ) / max(len([b for b in results["benchmarks"].values() if isinstance(b, dict) and "overhead_pct" in b]), 1)
+    ) / max(
+        len(
+            [
+                b
+                for b in results["benchmarks"].values()
+                if isinstance(b, dict) and "overhead_pct" in b
+            ]
+        ),
+        1,
+    )
 
     print(f"Total MCP overhead across tools: {total_overhead:.1f}ms")
     print(f"Average overhead percentage: {avg_overhead_pct:.1f}%")
@@ -293,10 +300,14 @@ async def run_benchmarks(repo_path: str, iterations: int = 3) -> dict:
     print("Potential bottlenecks (overhead > 20%):")
     for name, data in results["benchmarks"].items():
         if isinstance(data, dict) and data.get("overhead_pct", 0) > 20:
-            print(f"  - {name}: +{data['overhead_pct']:.1f}% overhead ({data['overhead_ms']:.1f}ms)")
+            print(
+                f"  - {name}: +{data['overhead_pct']:.1f}% overhead ({data['overhead_ms']:.1f}ms)"
+            )
 
     if json_result["serialization_avg"] > 0.1:  # More than 100ms
-        print(f"  - JSON serialization: {format_time(json_result['serialization_avg'])} (consider streaming)")
+        print(
+            f"  - JSON serialization: {format_time(json_result['serialization_avg'])} (consider streaming)"
+        )
 
     print()
     return results
@@ -304,9 +315,7 @@ async def run_benchmarks(repo_path: str, iterations: int = 3) -> dict:
 
 def main() -> None:
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Benchmark MCP tools vs direct library calls"
-    )
+    parser = argparse.ArgumentParser(description="Benchmark MCP tools vs direct library calls")
     parser.add_argument(
         "repo_path",
         nargs="?",

@@ -44,13 +44,15 @@ class TestPageRank:
         """Nodes with many incoming edges should rank higher."""
         G = nx.DiGraph()
         # Many nodes depend on "core"
-        G.add_edges_from([
-            ("a", "core"),
-            ("b", "core"),
-            ("c", "core"),
-            ("d", "core"),
-            ("e", "a"),  # Only one depends on "a"
-        ])
+        G.add_edges_from(
+            [
+                ("a", "core"),
+                ("b", "core"),
+                ("c", "core"),
+                ("d", "core"),
+                ("e", "a"),  # Only one depends on "a"
+            ]
+        )
 
         scores = pagerank(G)
 
@@ -80,12 +82,14 @@ class TestBetweenness:
         """Node connecting two clusters should have high betweenness."""
         G = nx.DiGraph()
         # Two clusters connected by "bridge"
-        G.add_edges_from([
-            ("a1", "bridge"),
-            ("a2", "bridge"),
-            ("bridge", "b1"),
-            ("bridge", "b2"),
-        ])
+        G.add_edges_from(
+            [
+                ("a1", "bridge"),
+                ("a2", "bridge"),
+                ("bridge", "b1"),
+                ("bridge", "b2"),
+            ]
+        )
 
         scores = betweenness(G)
 
@@ -115,10 +119,16 @@ class TestDetectCommunities:
         """Should identify distinct clusters."""
         G = nx.Graph()
         # Two separate clusters
-        G.add_edges_from([
-            ("a1", "a2"), ("a2", "a3"), ("a1", "a3"),  # Cluster A
-            ("b1", "b2"), ("b2", "b3"), ("b1", "b3"),  # Cluster B
-        ])
+        G.add_edges_from(
+            [
+                ("a1", "a2"),
+                ("a2", "a3"),
+                ("a1", "a3"),  # Cluster A
+                ("b1", "b2"),
+                ("b2", "b3"),
+                ("b1", "b3"),  # Cluster B
+            ]
+        )
 
         communities = detect_communities(G)
 
@@ -167,10 +177,12 @@ class TestFindCycles:
         # Simulate file ↔ symbol containment cycle (false positive)
         G.add_node("py:src/utils.py", file="src/utils.py", type="module")
         G.add_node("py:src/utils.py::helper", file="src/utils.py", type="function")
-        G.add_edges_from([
-            ("py:src/utils.py", "py:src/utils.py::helper"),  # contains
-            ("py:src/utils.py::helper", "py:src/utils.py"),  # defined_in
-        ])
+        G.add_edges_from(
+            [
+                ("py:src/utils.py", "py:src/utils.py::helper"),  # contains
+                ("py:src/utils.py::helper", "py:src/utils.py"),  # defined_in
+            ]
+        )
 
         cycles = find_cycles(G, cross_file_only=True)
 
@@ -182,10 +194,12 @@ class TestFindCycles:
         G = nx.DiGraph()
         G.add_node("py:src/utils.py", file="src/utils.py")
         G.add_node("py:src/utils.py::helper", file="src/utils.py")
-        G.add_edges_from([
-            ("py:src/utils.py", "py:src/utils.py::helper"),
-            ("py:src/utils.py::helper", "py:src/utils.py"),
-        ])
+        G.add_edges_from(
+            [
+                ("py:src/utils.py", "py:src/utils.py::helper"),
+                ("py:src/utils.py::helper", "py:src/utils.py"),
+            ]
+        )
 
         cycles = find_cycles(G, cross_file_only=False)
 
@@ -198,19 +212,23 @@ class TestFindCycles:
         # Intra-file cycle (false positive)
         G.add_node("py:src/a.py", file="src/a.py", type="module")
         G.add_node("py:src/a.py::func", file="src/a.py", type="function")
-        G.add_edges_from([
-            ("py:src/a.py", "py:src/a.py::func"),
-            ("py:src/a.py::func", "py:src/a.py"),
-        ])
+        G.add_edges_from(
+            [
+                ("py:src/a.py", "py:src/a.py::func"),
+                ("py:src/a.py::func", "py:src/a.py"),
+            ]
+        )
 
         # Real cross-file cycle
         G.add_node("py:src/b.py", file="src/b.py", type="module")
         G.add_node("py:src/c.py", file="src/c.py", type="module")
-        G.add_edges_from([
-            ("py:src/a.py", "py:src/b.py"),
-            ("py:src/b.py", "py:src/c.py"),
-            ("py:src/c.py", "py:src/a.py"),
-        ])
+        G.add_edges_from(
+            [
+                ("py:src/a.py", "py:src/b.py"),
+                ("py:src/b.py", "py:src/c.py"),
+                ("py:src/c.py", "py:src/a.py"),
+            ]
+        )
 
         cycles = find_cycles(G, cross_file_only=True)
 
@@ -225,10 +243,12 @@ class TestFindCycles:
         # Nodes without file attribute (fallback to parsing node ID)
         G.add_node("py:src/models.py")
         G.add_node("py:src/validators.py")
-        G.add_edges_from([
-            ("py:src/models.py", "py:src/validators.py"),
-            ("py:src/validators.py", "py:src/models.py"),
-        ])
+        G.add_edges_from(
+            [
+                ("py:src/models.py", "py:src/validators.py"),
+                ("py:src/validators.py", "py:src/models.py"),
+            ]
+        )
 
         cycles = find_cycles(G, cross_file_only=True)
 
@@ -254,10 +274,14 @@ class TestFindCycles:
         G.add_node("b", file="b.py")
         G.add_node("c", file="c.py")
         G.add_node("d", file="d.py")
-        G.add_edges_from([
-            ("a", "b"), ("b", "a"),  # Cycle 1: a ↔ b
-            ("c", "d"), ("d", "c"),  # Cycle 2: c ↔ d
-        ])
+        G.add_edges_from(
+            [
+                ("a", "b"),
+                ("b", "a"),  # Cycle 1: a ↔ b
+                ("c", "d"),
+                ("d", "c"),  # Cycle 2: c ↔ d
+            ]
+        )
 
         cycles = find_cycles(G)
 
@@ -306,9 +330,13 @@ class TestStronglyConnected:
         """Should identify mutually dependent modules."""
         G = nx.DiGraph()
         # A group where all nodes can reach each other
-        G.add_edges_from([
-            ("a", "b"), ("b", "c"), ("c", "a"),
-        ])
+        G.add_edges_from(
+            [
+                ("a", "b"),
+                ("b", "c"),
+                ("c", "a"),
+            ]
+        )
         # An isolated node
         G.add_node("d")
 
@@ -330,9 +358,14 @@ class TestStronglyConnected:
         """Larger components should come first."""
         G = nx.DiGraph()
         # Large cycle
-        G.add_edges_from([
-            ("a", "b"), ("b", "c"), ("c", "d"), ("d", "a"),
-        ])
+        G.add_edges_from(
+            [
+                ("a", "b"),
+                ("b", "c"),
+                ("c", "d"),
+                ("d", "a"),
+            ]
+        )
         # Small cycle
         G.add_edges_from([("x", "y"), ("y", "x")])
 
@@ -459,11 +492,16 @@ class TestCommunityMetagraph:
         """Should detect edges between communities."""
         G = nx.DiGraph()
         # Two clusters connected by edges
-        G.add_edges_from([
-            ("a1", "a2"), ("a2", "a1"),  # Cluster A internal
-            ("b1", "b2"), ("b2", "b1"),  # Cluster B internal
-            ("a1", "b1"), ("a2", "b2"),  # Cross-cluster edges
-        ])
+        G.add_edges_from(
+            [
+                ("a1", "a2"),
+                ("a2", "a1"),  # Cluster A internal
+                ("b1", "b2"),
+                ("b2", "b1"),  # Cluster B internal
+                ("a1", "b1"),
+                ("a2", "b2"),  # Cross-cluster edges
+            ]
+        )
 
         communities = [{"a1", "a2"}, {"b1", "b2"}]
         metrics, inter_edges = community_metagraph(G, communities)
@@ -480,10 +518,15 @@ class TestCommunityMetagraph:
         """More external edges should lower cohesion."""
         G = nx.DiGraph()
         # Cluster with some external edges
-        G.add_edges_from([
-            ("a", "b"), ("b", "c"),  # Internal: 2
-            ("a", "x"), ("b", "x"), ("c", "x"),  # External: 3
-        ])
+        G.add_edges_from(
+            [
+                ("a", "b"),
+                ("b", "c"),  # Internal: 2
+                ("a", "x"),
+                ("b", "x"),
+                ("c", "x"),  # External: 3
+            ]
+        )
 
         communities = [{"a", "b", "c"}, {"x"}]
         metrics, _ = community_metagraph(G, communities)
@@ -498,11 +541,13 @@ class TestCommunityMetagraph:
     def test_computes_afferent_and_efferent_coupling(self) -> None:
         """Should track incoming and outgoing cross-community edges."""
         G = nx.DiGraph()
-        G.add_edges_from([
-            ("a", "b"),  # Internal to cluster A
-            ("a", "x"),  # A -> X (efferent for A, afferent for X)
-            ("x", "a"),  # X -> A (afferent for A, efferent for X)
-        ])
+        G.add_edges_from(
+            [
+                ("a", "b"),  # Internal to cluster A
+                ("a", "x"),  # A -> X (efferent for A, afferent for X)
+                ("x", "a"),  # X -> A (afferent for A, efferent for X)
+            ]
+        )
 
         communities = [{"a", "b"}, {"x"}]
         metrics, _ = community_metagraph(G, communities)
@@ -519,11 +564,13 @@ class TestCommunityMetagraph:
     def test_instability_calculation(self) -> None:
         """Instability = efferent / (afferent + efferent)."""
         G = nx.DiGraph()
-        G.add_edges_from([
-            ("a", "x"),  # efferent for A
-            ("a", "y"),  # efferent for A
-            ("z", "a"),  # afferent for A
-        ])
+        G.add_edges_from(
+            [
+                ("a", "x"),  # efferent for A
+                ("a", "y"),  # efferent for A
+                ("z", "a"),  # afferent for A
+            ]
+        )
 
         communities = [{"a"}, {"x", "y", "z"}]
         metrics, _ = community_metagraph(G, communities)
@@ -557,10 +604,14 @@ class TestCommunityMetagraph:
     def test_inter_edges_sorted_by_count_descending(self) -> None:
         """Inter-community edges should be sorted by edge_count descending."""
         G = nx.DiGraph()
-        G.add_edges_from([
-            ("a", "x"),  # 1 edge A->X
-            ("b", "y"), ("b", "z"), ("b", "w"),  # 3 edges B->Y
-        ])
+        G.add_edges_from(
+            [
+                ("a", "x"),  # 1 edge A->X
+                ("b", "y"),
+                ("b", "z"),
+                ("b", "w"),  # 3 edges B->Y
+            ]
+        )
 
         communities = [{"a"}, {"b"}, {"x", "y", "z", "w"}]
         _, inter_edges = community_metagraph(G, communities)
@@ -579,10 +630,12 @@ class TestHierarchicalView:
         G.add_node("py:src/api/users.py::get_user", file="src/api/users.py", type="function")
         G.add_node("py:src/api/users.py::list_users", file="src/api/users.py", type="function")
         G.add_node("py:src/models/user.py::User", file="src/models/user.py", type="class")
-        G.add_edges_from([
-            ("py:src/api/users.py::get_user", "py:src/models/user.py::User"),
-            ("py:src/api/users.py::list_users", "py:src/models/user.py::User"),
-        ])
+        G.add_edges_from(
+            [
+                ("py:src/api/users.py::get_user", "py:src/models/user.py::User"),
+                ("py:src/api/users.py::list_users", "py:src/models/user.py::User"),
+            ]
+        )
 
         nodes, edges = hierarchical_view(G, level="module")
 
@@ -690,10 +743,12 @@ class TestValidateLayers:
         G.add_node("api_handler", file="api/users.py", type="function")
         G.add_node("user_service", file="services/user.py", type="function")
         G.add_node("user_model", file="models/user.py", type="class")
-        G.add_edges_from([
-            ("api_handler", "user_service"),
-            ("user_service", "user_model"),
-        ])
+        G.add_edges_from(
+            [
+                ("api_handler", "user_service"),
+                ("user_service", "user_model"),
+            ]
+        )
 
         layers = [{"api/"}, {"services/"}, {"models/"}]
         violations, valid, total = validate_layers(G, layers)
@@ -753,11 +808,13 @@ class TestValidateLayers:
         G.add_node("a", file="api/a.py", type="function")
         G.add_node("s", file="services/s.py", type="function")
         G.add_node("m", file="models/m.py", type="class")
-        G.add_edges_from([
-            ("a", "s"),  # Valid
-            ("s", "m"),  # Valid
-            ("m", "a"),  # Violation
-        ])
+        G.add_edges_from(
+            [
+                ("a", "s"),  # Valid
+                ("s", "m"),  # Valid
+                ("m", "a"),  # Violation
+            ]
+        )
 
         layers = [{"api/"}, {"services/"}, {"models/"}]
         violations, valid, total = validate_layers(G, layers)
@@ -805,10 +862,12 @@ class TestValidateLayers:
         G.add_node("handler", file="api/handler.py", type="function")
         G.add_node("route", file="routes/user.py", type="function")
         G.add_node("model", file="models/user.py", type="class")
-        G.add_edges_from([
-            ("handler", "model"),
-            ("route", "model"),
-        ])
+        G.add_edges_from(
+            [
+                ("handler", "model"),
+                ("route", "model"),
+            ]
+        )
 
         # api/ and routes/ are both in the top layer
         layers = [{"api/", "routes/"}, {"models/"}]

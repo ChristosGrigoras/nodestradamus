@@ -15,40 +15,42 @@ from pathlib import Path
 from nodestradamus.logging import logger
 
 # Universal ignore patterns - always excluded
-DEFAULT_IGNORES: frozenset[str] = frozenset({
-    # Version control
-    ".git",
-    ".svn",
-    ".hg",
-    # Dependencies
-    "node_modules",
-    "vendor",
-    "bower_components",
-    # Python
-    "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".ruff_cache",
-    ".tox",
-    "*.egg-info",
-    ".eggs",
-    # Virtual environments
-    "venv",
-    ".venv",
-    "env",
-    ".env",
-    # Build outputs (generic)
-    "dist",
-    "build",
-    # IDE
-    ".idea",
-    ".vscode",
-    # Test coverage
-    "coverage",
-    ".coverage",
-    "htmlcov",
-    ".nyc_output",
-})
+DEFAULT_IGNORES: frozenset[str] = frozenset(
+    {
+        # Version control
+        ".git",
+        ".svn",
+        ".hg",
+        # Dependencies
+        "node_modules",
+        "vendor",
+        "bower_components",
+        # Python
+        "__pycache__",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".tox",
+        "*.egg-info",
+        ".eggs",
+        # Virtual environments
+        "venv",
+        ".venv",
+        "env",
+        ".env",
+        # Build outputs (generic)
+        "dist",
+        "build",
+        # IDE
+        ".idea",
+        ".vscode",
+        # Test coverage
+        "coverage",
+        ".coverage",
+        "htmlcov",
+        ".nyc_output",
+    }
+)
 
 # Framework-specific ignore patterns
 # Key: framework name (as detected by project_scout)
@@ -351,21 +353,23 @@ def generate_nodestradamusignore_content(
         for pattern in sorted(language_patterns):
             lines.append(f"{pattern}/")
 
-    lines.extend([
-        "",
-        "# Caches",
-        "__pycache__/",
-        ".pytest_cache/",
-        ".mypy_cache/",
-        "coverage/",
-        "",
-        "# Virtual environments",
-        "venv/",
-        ".venv/",
-        "",
-        "# IDE",
-        ".idea/",
-        ".vscode/",
-    ])
+    lines.extend(
+        [
+            "",
+            "# Caches",
+            "__pycache__/",
+            ".pytest_cache/",
+            ".mypy_cache/",
+            "coverage/",
+            "",
+            "# Virtual environments",
+            "venv/",
+            ".venv/",
+            "",
+            "# IDE",
+            ".idea/",
+            ".vscode/",
+        ]
+    )
 
     return "\n".join(lines) + "\n"

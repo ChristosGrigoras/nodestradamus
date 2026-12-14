@@ -83,6 +83,7 @@ def _extract_symbol_from_node_id(node_id: str) -> str:
         return node_id.split("::")[-1]
     return ""
 
+
 # File extensions for each language
 PYTHON_EXTENSIONS = frozenset({".py", ".pyw"})
 TYPESCRIPT_EXTENSIONS = frozenset({".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"})
@@ -832,14 +833,8 @@ def get_impact(
 
     # Apply same-file filtering if requested
     if exclude_same_file:
-        upstream = [
-            t for t in upstream_all
-            if _extract_file_from_node_id(t.id) != target_file
-        ]
-        downstream = [
-            t for t in downstream_all
-            if _extract_file_from_node_id(t.id) != target_file
-        ]
+        upstream = [t for t in upstream_all if _extract_file_from_node_id(t.id) != target_file]
+        downstream = [t for t in downstream_all if _extract_file_from_node_id(t.id) != target_file]
     else:
         upstream = upstream_all
         downstream = downstream_all

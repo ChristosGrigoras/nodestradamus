@@ -43,53 +43,129 @@ from nodestradamus.analyzers.code_parser import (
 # =============================================================================
 
 # Directories to skip during analysis (merged from all extractors)
-SKIP_DIRS = frozenset({
-    # Python
-    "venv", ".venv", "env", ".env", "__pycache__",
-    ".tox", ".pytest_cache", ".mypy_cache", ".ruff_cache",
-    # Node/JS
-    "node_modules", ".next", ".turbo", "coverage", ".cache",
-    # Build outputs
-    "dist", "build", "out",
-    # VCS
-    ".git",
-})
+SKIP_DIRS = frozenset(
+    {
+        # Python
+        "venv",
+        ".venv",
+        "env",
+        ".env",
+        "__pycache__",
+        ".tox",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        # Node/JS
+        "node_modules",
+        ".next",
+        ".turbo",
+        "coverage",
+        ".cache",
+        # Build outputs
+        "dist",
+        "build",
+        "out",
+        # VCS
+        ".git",
+    }
+)
 
 # Minimum string length to consider (filters out single chars, empty strings)
 MIN_STRING_LENGTH = 2
 
 # Base noise patterns common to all languages
-_BASE_NOISE_PATTERNS = frozenset({
-    "", " ", "\n", "\t", "\r\n", ",", ".", ":", ";", "-", "_", "/", "\\",
-    "true", "false", "null", "none", "yes", "no", "on", "off",
-    "utf-8", "utf8", "ascii",
-})
+_BASE_NOISE_PATTERNS = frozenset(
+    {
+        "",
+        " ",
+        "\n",
+        "\t",
+        "\r\n",
+        ",",
+        ".",
+        ":",
+        ";",
+        "-",
+        "_",
+        "/",
+        "\\",
+        "true",
+        "false",
+        "null",
+        "none",
+        "yes",
+        "no",
+        "on",
+        "off",
+        "utf-8",
+        "utf8",
+        "ascii",
+    }
+)
 
 # Python-specific noise patterns
-PYTHON_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset({
-    "latin-1", "r", "w", "rb", "wb", "a", "ab",
-})
+PYTHON_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset(
+    {
+        "latin-1",
+        "r",
+        "w",
+        "rb",
+        "wb",
+        "a",
+        "ab",
+    }
+)
 
 # TypeScript/JavaScript-specific noise patterns
-TYPESCRIPT_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset({
-    "undefined", "GET", "POST", "PUT", "DELETE", "PATCH",
-    "div", "span", "button", "input", "form", "label", "a", "p", "h1", "h2", "h3",
-})
+TYPESCRIPT_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset(
+    {
+        "undefined",
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "PATCH",
+        "div",
+        "span",
+        "button",
+        "input",
+        "form",
+        "label",
+        "a",
+        "p",
+        "h1",
+        "h2",
+        "h3",
+    }
+)
 
 # SQL-specific noise patterns
-SQL_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset({
-    "plpgsql", "sql", "c", "internal",
-})
+SQL_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset(
+    {
+        "plpgsql",
+        "sql",
+        "c",
+        "internal",
+    }
+)
 
 # Rust-specific noise patterns
-RUST_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset({
-    "r", "cstr", "format",
-})
+RUST_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset(
+    {
+        "r",
+        "cstr",
+        "format",
+    }
+)
 
 # Bash-specific noise patterns
-BASH_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset({
-    "echo", "test", "exit",
-})
+BASH_NOISE_PATTERNS = _BASE_NOISE_PATTERNS | frozenset(
+    {
+        "echo",
+        "test",
+        "exit",
+    }
+)
 
 # Combined noise patterns for generic use
 NOISE_PATTERNS = (
@@ -112,6 +188,7 @@ BASH_EXTENSIONS = frozenset({".sh", ".bash"})
 # =============================================================================
 # Shared Utilities
 # =============================================================================
+
 
 def is_noise(
     value: str,
@@ -151,9 +228,7 @@ def should_skip_path(filepath: Path, skip_dirs: frozenset[str] = SKIP_DIRS) -> b
     return any(part.startswith(".") or part in skip_dirs for part in filepath.parts)
 
 
-def group_strings_by_value_and_file(
-    strings: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
+def group_strings_by_value_and_file(strings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Group strings by (value, file) and aggregate contexts.
 
     Args:
@@ -178,6 +253,7 @@ def group_strings_by_value_and_file(
 # =============================================================================
 # Python String Extraction
 # =============================================================================
+
 
 class PythonStringVisitor(ast.NodeVisitor):
     """AST visitor that extracts string literals with context."""
@@ -239,11 +315,13 @@ class PythonStringVisitor(ast.NodeVisitor):
             return
 
         context = self._make_context(line, call_site, variable_name)
-        self.strings.append({
-            "value": value,
-            "file": self.rel_path,
-            "context": context,
-        })
+        self.strings.append(
+            {
+                "value": value,
+                "file": self.rel_path,
+                "context": context,
+            }
+        )
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         """Track class scope."""
@@ -275,9 +353,7 @@ class PythonStringVisitor(ast.NodeVisitor):
                 # f-string - extract static parts
                 for part in arg.values:
                     if isinstance(part, ast.Constant) and isinstance(part.value, str):
-                        self._add_string(
-                            part.value, part.lineno, call_site=call_name
-                        )
+                        self._add_string(part.value, part.lineno, call_site=call_name)
 
         # Check keyword arguments
         for kw in node.keywords:
@@ -298,16 +374,12 @@ class PythonStringVisitor(ast.NodeVisitor):
                 var_name = target.attr
 
         if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-            self._add_string(
-                node.value.value, node.value.lineno, variable_name=var_name
-            )
+            self._add_string(node.value.value, node.value.lineno, variable_name=var_name)
         elif isinstance(node.value, ast.JoinedStr):
             # f-string assignment
             for part in node.value.values:
                 if isinstance(part, ast.Constant) and isinstance(part.value, str):
-                    self._add_string(
-                        part.value, part.lineno, variable_name=var_name
-                    )
+                    self._add_string(part.value, part.lineno, variable_name=var_name)
 
         self.generic_visit(node)
 
@@ -319,9 +391,7 @@ class PythonStringVisitor(ast.NodeVisitor):
 
         if node.value:
             if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                self._add_string(
-                    node.value.value, node.value.lineno, variable_name=var_name
-                )
+                self._add_string(node.value.value, node.value.lineno, variable_name=var_name)
 
         self.generic_visit(node)
 
@@ -415,6 +485,7 @@ def extract_python_strings(directory: Path) -> dict[str, Any]:
 # =============================================================================
 # TypeScript/JavaScript String Extraction
 # =============================================================================
+
 
 def _get_ts_parsers() -> dict[str, Parser]:
     """Lazy-load TypeScript/JavaScript parsers."""
@@ -556,9 +627,7 @@ def _is_ts_noise(value: str) -> bool:
     return False
 
 
-def extract_typescript_strings_from_file(
-    filepath: Path, base_dir: Path
-) -> dict[str, Any]:
+def extract_typescript_strings_from_file(filepath: Path, base_dir: Path) -> dict[str, Any]:
     """Extract all string literals from a TypeScript/JavaScript file.
 
     Args:
@@ -610,11 +679,13 @@ def extract_typescript_strings_from_file(
             "line": line,
         }
 
-        strings.append({
-            "value": value,
-            "file": rel_path,
-            "context": context,
-        })
+        strings.append(
+            {
+                "value": value,
+                "file": rel_path,
+                "context": context,
+            }
+        )
 
     return {"strings": strings}
 
@@ -668,6 +739,7 @@ def extract_typescript_strings(directory: Path) -> dict[str, Any]:
 # =============================================================================
 # SQL String Extraction
 # =============================================================================
+
 
 def _get_sql_parser() -> tuple[Parser | None, Any]:
     """Lazy-load tree-sitter-sql parser."""
@@ -744,9 +816,17 @@ def _get_sql_statement_type(node: Node) -> str | None:
     """Find the statement type containing this node."""
     current = node.parent
     statement_types = {
-        "select", "insert", "update", "delete", "create_table",
-        "create_view", "create_function", "create_procedure",
-        "create_trigger", "alter_table", "drop_table",
+        "select",
+        "insert",
+        "update",
+        "delete",
+        "create_table",
+        "create_view",
+        "create_function",
+        "create_procedure",
+        "create_trigger",
+        "alter_table",
+        "drop_table",
     }
 
     while current:
@@ -798,8 +878,9 @@ def extract_sql_strings_from_file(
         raw_value = literal_node.text.decode()
 
         # Skip non-string literals (numbers, etc.)
-        if not (raw_value.startswith("'") or raw_value.startswith("E'") or
-                raw_value.startswith("$")):
+        if not (
+            raw_value.startswith("'") or raw_value.startswith("E'") or raw_value.startswith("$")
+        ):
             continue
 
         value = _clean_sql_string(raw_value)
@@ -819,11 +900,13 @@ def extract_sql_strings_from_file(
             "line": literal_node.start_point[0] + 1,
         }
 
-        strings.append({
-            "value": value,
-            "file": rel_path,
-            "context": context,
-        })
+        strings.append(
+            {
+                "value": value,
+                "file": rel_path,
+                "context": context,
+            }
+        )
 
     return {"strings": strings, "errors": []}
 
@@ -901,19 +984,25 @@ def _clean_rust_string(raw: str) -> str:
         return ""
     # Normal "..."
     if raw.startswith('"') and raw.endswith('"'):
-        inner = raw[1:-1].replace("\\\"", '"').replace("\\\\", "\\").replace("\\n", "\n").replace("\\t", "\t")
+        inner = (
+            raw[1:-1]
+            .replace('\\"', '"')
+            .replace("\\\\", "\\")
+            .replace("\\n", "\n")
+            .replace("\\t", "\t")
+        )
         return inner
     # r"..."
     if raw.startswith('r"') and raw.endswith('"'):
-        return raw[2:-1].replace("\\\"", '"')
+        return raw[2:-1].replace('\\"', '"')
     # b"..."
     if raw.startswith('b"') and raw.endswith('"'):
-        return raw[2:-1].replace("\\\"", '"')
+        return raw[2:-1].replace('\\"', '"')
     # r#"..."#
     if raw.startswith("r#") and raw.endswith("#"):
         inner = raw[2:-1]
         if inner.startswith('"') and inner.endswith('"'):
-            return inner[1:-1].replace("\\\"", '"')
+            return inner[1:-1].replace('\\"', '"')
         return inner
     return raw
 
@@ -999,7 +1088,11 @@ def extract_rust_strings(directory: Path) -> dict[str, Any]:
     """
     directory = Path(directory).resolve()
     if not directory.is_dir():
-        return {"strings": [], "errors": [{"error": f"Not a directory: {directory}"}], "file_count": 0}
+        return {
+            "strings": [],
+            "errors": [{"error": f"Not a directory: {directory}"}],
+            "file_count": 0,
+        }
 
     all_strings: list[dict[str, Any]] = []
     all_errors: list[dict[str, Any]] = []
@@ -1117,7 +1210,11 @@ def extract_bash_strings(directory: Path) -> dict[str, Any]:
     """
     directory = Path(directory).resolve()
     if not directory.is_dir():
-        return {"strings": [], "errors": [{"error": f"Not a directory: {directory}"}], "file_count": 0}
+        return {
+            "strings": [],
+            "errors": [{"error": f"Not a directory: {directory}"}],
+            "file_count": 0,
+        }
 
     all_strings: list[dict[str, Any]] = []
     all_errors: list[dict[str, Any]] = []

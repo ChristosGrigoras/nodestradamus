@@ -131,10 +131,12 @@ async def _run_refs(repo_path: str, arguments: dict[str, Any]) -> str:
     if summary_only:
         top_strings = []
         for s in formatted[:5]:
-            top_strings.append({
-                "value": s["value"][:50] + ("..." if len(s["value"]) > 50 else ""),
-                "reference_count": s["reference_count"],
-            })
+            top_strings.append(
+                {
+                    "value": s["value"][:50] + ("..." if len(s["value"]) > 50 else ""),
+                    "reference_count": s["reference_count"],
+                }
+            )
 
         return json.dumps(
             {

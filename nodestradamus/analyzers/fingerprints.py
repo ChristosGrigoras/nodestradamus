@@ -269,10 +269,7 @@ def find_similar(
             overlap_count[key] = overlap_count.get(key, 0) + 1
 
     ranked = sorted(overlap_count.items(), key=lambda x: -x[1])[:top_k]
-    matches = [
-        {"file": f, "node_id": nid, "overlap_count": c}
-        for (f, nid), c in ranked
-    ]
+    matches = [{"file": f, "node_id": nid, "overlap_count": c} for (f, nid), c in ranked]
 
     return {
         "summary": {

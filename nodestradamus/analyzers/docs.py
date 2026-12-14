@@ -20,66 +20,297 @@ from nodestradamus.logging import logger
 # =============================================================================
 
 # Common developer tools and CLI commands that appear in docs
-TOOL_ALLOWLIST = frozenset({
-    # Python tools
-    "pip", "pip3", "pipx", "uv", "poetry", "pdm", "hatch", "flit",
-    "pytest", "mypy", "ruff", "black", "isort", "flake8", "pylint",
-    "python", "python3", "ipython", "jupyter", "uvicorn", "gunicorn",
-    "pydantic", "fastapi", "flask", "django", "celery", "alembic",
-    # JavaScript/Node tools
-    "npm", "npx", "yarn", "pnpm", "bun", "deno", "node", "nodejs",
-    "eslint", "prettier", "tsc", "tsx", "vite", "webpack", "esbuild",
-    "react", "vue", "angular", "next", "nuxt", "remix", "astro",
-    # Rust tools
-    "cargo", "rustc", "rustup", "clippy", "rustfmt",
-    # General dev tools
-    "git", "docker", "make", "cmake", "gradle", "maven",
-    "curl", "wget", "jq", "yq", "sed", "awk", "grep", "find",
-    "ssh", "scp", "rsync", "tar", "zip", "unzip", "gzip",
-    # Editors and IDEs
-    "vim", "nvim", "emacs", "code", "cursor", "subl",
-    # Cloud/infra
-    "aws", "gcloud", "az", "kubectl", "helm", "terraform", "pulumi",
-})
+TOOL_ALLOWLIST = frozenset(
+    {
+        # Python tools
+        "pip",
+        "pip3",
+        "pipx",
+        "uv",
+        "poetry",
+        "pdm",
+        "hatch",
+        "flit",
+        "pytest",
+        "mypy",
+        "ruff",
+        "black",
+        "isort",
+        "flake8",
+        "pylint",
+        "python",
+        "python3",
+        "ipython",
+        "jupyter",
+        "uvicorn",
+        "gunicorn",
+        "pydantic",
+        "fastapi",
+        "flask",
+        "django",
+        "celery",
+        "alembic",
+        # JavaScript/Node tools
+        "npm",
+        "npx",
+        "yarn",
+        "pnpm",
+        "bun",
+        "deno",
+        "node",
+        "nodejs",
+        "eslint",
+        "prettier",
+        "tsc",
+        "tsx",
+        "vite",
+        "webpack",
+        "esbuild",
+        "react",
+        "vue",
+        "angular",
+        "next",
+        "nuxt",
+        "remix",
+        "astro",
+        # Rust tools
+        "cargo",
+        "rustc",
+        "rustup",
+        "clippy",
+        "rustfmt",
+        # General dev tools
+        "git",
+        "docker",
+        "make",
+        "cmake",
+        "gradle",
+        "maven",
+        "curl",
+        "wget",
+        "jq",
+        "yq",
+        "sed",
+        "awk",
+        "grep",
+        "find",
+        "ssh",
+        "scp",
+        "rsync",
+        "tar",
+        "zip",
+        "unzip",
+        "gzip",
+        # Editors and IDEs
+        "vim",
+        "nvim",
+        "emacs",
+        "code",
+        "cursor",
+        "subl",
+        # Cloud/infra
+        "aws",
+        "gcloud",
+        "az",
+        "kubectl",
+        "helm",
+        "terraform",
+        "pulumi",
+    }
+)
 
 # Python keywords and builtins that shouldn't be flagged as stale
-PYTHON_KEYWORDS = frozenset({
-    # Keywords
-    "True", "False", "None", "and", "or", "not", "is", "in",
-    "if", "elif", "else", "for", "while", "break", "continue",
-    "def", "class", "return", "yield", "raise", "try", "except",
-    "finally", "with", "as", "import", "from", "pass", "lambda",
-    "global", "nonlocal", "assert", "del", "async", "await",
-    # Common builtins
-    "print", "len", "range", "str", "int", "float", "bool", "list",
-    "dict", "set", "tuple", "type", "isinstance", "hasattr", "getattr",
-    "setattr", "open", "input", "enumerate", "zip", "map", "filter",
-    "sorted", "reversed", "min", "max", "sum", "any", "all", "abs",
-    "round", "format", "repr", "id", "hash", "callable", "iter", "next",
-    "super", "object", "property", "staticmethod", "classmethod",
-    # Common type hints
-    "Optional", "Union", "List", "Dict", "Set", "Tuple", "Callable",
-    "Any", "TypeVar", "Generic", "Literal", "Final", "ClassVar",
-})
+PYTHON_KEYWORDS = frozenset(
+    {
+        # Keywords
+        "True",
+        "False",
+        "None",
+        "and",
+        "or",
+        "not",
+        "is",
+        "in",
+        "if",
+        "elif",
+        "else",
+        "for",
+        "while",
+        "break",
+        "continue",
+        "def",
+        "class",
+        "return",
+        "yield",
+        "raise",
+        "try",
+        "except",
+        "finally",
+        "with",
+        "as",
+        "import",
+        "from",
+        "pass",
+        "lambda",
+        "global",
+        "nonlocal",
+        "assert",
+        "del",
+        "async",
+        "await",
+        # Common builtins
+        "print",
+        "len",
+        "range",
+        "str",
+        "int",
+        "float",
+        "bool",
+        "list",
+        "dict",
+        "set",
+        "tuple",
+        "type",
+        "isinstance",
+        "hasattr",
+        "getattr",
+        "setattr",
+        "open",
+        "input",
+        "enumerate",
+        "zip",
+        "map",
+        "filter",
+        "sorted",
+        "reversed",
+        "min",
+        "max",
+        "sum",
+        "any",
+        "all",
+        "abs",
+        "round",
+        "format",
+        "repr",
+        "id",
+        "hash",
+        "callable",
+        "iter",
+        "next",
+        "super",
+        "object",
+        "property",
+        "staticmethod",
+        "classmethod",
+        # Common type hints
+        "Optional",
+        "Union",
+        "List",
+        "Dict",
+        "Set",
+        "Tuple",
+        "Callable",
+        "Any",
+        "TypeVar",
+        "Generic",
+        "Literal",
+        "Final",
+        "ClassVar",
+    }
+)
 
 # Shell commands commonly shown in documentation
-SHELL_COMMANDS = frozenset({
-    "cd", "ls", "pwd", "mkdir", "rm", "cp", "mv", "cat", "head", "tail",
-    "echo", "export", "source", "alias", "which", "whereis", "man",
-    "ps", "kill", "top", "htop", "df", "du", "free", "chmod", "chown",
-    "ln", "touch", "nano", "vi", "less", "more", "xargs", "tee",
-    "sort", "uniq", "wc", "cut", "tr", "diff", "patch",
-    "env", "printenv", "exit", "clear", "history", "sudo",
-})
+SHELL_COMMANDS = frozenset(
+    {
+        "cd",
+        "ls",
+        "pwd",
+        "mkdir",
+        "rm",
+        "cp",
+        "mv",
+        "cat",
+        "head",
+        "tail",
+        "echo",
+        "export",
+        "source",
+        "alias",
+        "which",
+        "whereis",
+        "man",
+        "ps",
+        "kill",
+        "top",
+        "htop",
+        "df",
+        "du",
+        "free",
+        "chmod",
+        "chown",
+        "ln",
+        "touch",
+        "nano",
+        "vi",
+        "less",
+        "more",
+        "xargs",
+        "tee",
+        "sort",
+        "uniq",
+        "wc",
+        "cut",
+        "tr",
+        "diff",
+        "patch",
+        "env",
+        "printenv",
+        "exit",
+        "clear",
+        "history",
+        "sudo",
+    }
+)
 
 # Common generic strings that are not code references
-GENERIC_STRINGS = frozenset({
-    "example", "Example", "test", "Test", "TODO", "FIXME", "NOTE",
-    "error", "Error", "warning", "Warning", "info", "Info", "debug", "Debug",
-    "name", "value", "key", "data", "result", "output", "input",
-    "config", "Config", "options", "Options", "settings", "Settings",
-    "foo", "bar", "baz", "qux", "hello", "world",
-})
+GENERIC_STRINGS = frozenset(
+    {
+        "example",
+        "Example",
+        "test",
+        "Test",
+        "TODO",
+        "FIXME",
+        "NOTE",
+        "error",
+        "Error",
+        "warning",
+        "Warning",
+        "info",
+        "Info",
+        "debug",
+        "Debug",
+        "name",
+        "value",
+        "key",
+        "data",
+        "result",
+        "output",
+        "input",
+        "config",
+        "Config",
+        "options",
+        "Options",
+        "settings",
+        "Settings",
+        "foo",
+        "bar",
+        "baz",
+        "qux",
+        "hello",
+        "world",
+    }
+)
 
 # Combined allowlist for quick lookup
 DOC_ALLOWLIST = TOOL_ALLOWLIST | PYTHON_KEYWORDS | SHELL_COMMANDS | GENERIC_STRINGS
@@ -482,18 +713,15 @@ def analyze_docs(
     valid_count = len(validated) - len(stale)
 
     # Find undocumented exports
-    documented_symbols = {
-        ref.resolved_to for ref in validated if ref.resolved_to and ref.exists
-    }
-    undocumented = [
-        symbol for symbol in code_symbols if symbol not in documented_symbols
-    ]
+    documented_symbols = {ref.resolved_to for ref in validated if ref.resolved_to and ref.exists}
+    undocumented = [symbol for symbol in code_symbols if symbol not in documented_symbols]
     # Filter to likely important symbols (exported functions/classes)
     # This is a heuristic - we include symbols that look like public APIs
     important_undocumented = [
-        s for s in undocumented
-        if not s.startswith("_") and not s.startswith("test_")
-    ][:50]  # Limit to avoid overwhelming output
+        s for s in undocumented if not s.startswith("_") and not s.startswith("test_")
+    ][
+        :50
+    ]  # Limit to avoid overwhelming output
 
     # Calculate coverage
     if code_symbols:

@@ -221,15 +221,15 @@ class TestAnalyzeStringTopology:
     def test_analyzes_python_files(self, tmp_path: Path) -> None:
         """Test end-to-end analysis of Python files."""
         # Create files that share a string
-        (tmp_path / "producer.py").write_text('''
+        (tmp_path / "producer.py").write_text("""
 redis.publish("events/notifications", data)
-''')
-        (tmp_path / "consumer.py").write_text('''
+""")
+        (tmp_path / "consumer.py").write_text("""
 redis.subscribe("events/notifications")
-''')
-        (tmp_path / "unrelated.py").write_text('''
+""")
+        (tmp_path / "unrelated.py").write_text("""
 print("hello world")
-''')
+""")
 
         result = analyze_string_topology(
             tmp_path,
@@ -248,12 +248,12 @@ print("hello world")
     def test_analyzes_typescript_files(self, tmp_path: Path) -> None:
         """Test end-to-end analysis of TypeScript files."""
         # Create files that share a string
-        (tmp_path / "api.ts").write_text('''
+        (tmp_path / "api.ts").write_text("""
 fetch("https://api.example.com/users");
-''')
-        (tmp_path / "client.ts").write_text('''
+""")
+        (tmp_path / "client.ts").write_text("""
 axios.get("https://api.example.com/users");
-''')
+""")
 
         result = analyze_string_topology(
             tmp_path,
@@ -267,13 +267,13 @@ axios.get("https://api.example.com/users");
 
     def test_includes_single_use_when_requested(self, tmp_path: Path) -> None:
         """Test that single-use strings can be included."""
-        (tmp_path / "app.py").write_text('''
+        (tmp_path / "app.py").write_text("""
 config = "unique_config_path"
 shared = "shared_value"
-''')
-        (tmp_path / "lib.py").write_text('''
+""")
+        (tmp_path / "lib.py").write_text("""
 also_shared = "shared_value"
-''')
+""")
 
         # Without single use
         result_filtered = analyze_string_topology(
@@ -317,15 +317,15 @@ class TestFindStringUsages:
 
     def test_finds_all_usages(self, tmp_path: Path) -> None:
         """Test that all usages of a string are found."""
-        (tmp_path / "producer.py").write_text('''
+        (tmp_path / "producer.py").write_text("""
 redis.publish("channel/events", data)
-''')
-        (tmp_path / "consumer.py").write_text('''
+""")
+        (tmp_path / "consumer.py").write_text("""
 redis.subscribe("channel/events")
-''')
-        (tmp_path / "other.py").write_text('''
+""")
+        (tmp_path / "other.py").write_text("""
 print("unrelated string")
-''')
+""")
 
         result = find_string_usages(
             tmp_path,
@@ -357,11 +357,11 @@ print("unrelated string")
 
     def test_includes_context_details(self, tmp_path: Path) -> None:
         """Test that usage contexts are included."""
-        (tmp_path / "service.py").write_text('''
+        (tmp_path / "service.py").write_text("""
 class MyService:
     def connect(self):
         db.open("connection_string")
-''')
+""")
 
         result = find_string_usages(
             tmp_path,

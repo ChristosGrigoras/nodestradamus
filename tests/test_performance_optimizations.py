@@ -27,6 +27,7 @@ class TestTimingMetrics:
         ctx.start()
         # Small delay
         import time
+
         time.sleep(0.01)
         ctx.stop()
 
@@ -38,6 +39,7 @@ class TestTimingMetrics:
         """log_operation should yield a TimingContext with elapsed time."""
         with log_operation("test_operation") as timing:
             import time
+
             time.sleep(0.01)
 
         assert isinstance(timing, TimingContext)
@@ -49,6 +51,7 @@ class TestTimingMetrics:
         with pytest.raises(ValueError):
             with log_operation("failing_operation") as timing:
                 import time
+
                 time.sleep(0.01)
                 raise ValueError("test error")
 
@@ -63,11 +66,13 @@ class TestPreNormalizedEmbeddings:
         from nodestradamus.analyzers.embeddings import _cosine_similarity
 
         # Pre-normalized embeddings (unit vectors)
-        embeddings = np.array([
-            [1.0, 0.0, 0.0],
-            [0.0, 1.0, 0.0],
-            [0.7071, 0.7071, 0.0],
-        ])
+        embeddings = np.array(
+            [
+                [1.0, 0.0, 0.0],
+                [0.0, 1.0, 0.0],
+                [0.7071, 0.7071, 0.0],
+            ]
+        )
         query = np.array([1.0, 0.0, 0.0])
 
         # With normalized=True
@@ -273,10 +278,15 @@ class TestRustBetweenness:
 
         # Create test graph
         G = nx.DiGraph()
-        G.add_edges_from([
-            ("a", "b"), ("b", "c"), ("c", "d"),
-            ("a", "c"), ("b", "d"),
-        ])
+        G.add_edges_from(
+            [
+                ("a", "b"),
+                ("b", "c"),
+                ("c", "d"),
+                ("a", "c"),
+                ("b", "d"),
+            ]
+        )
 
         # Get NetworkX result
         nx_scores = nx.betweenness_centrality(G, normalized=True)
@@ -286,9 +296,9 @@ class TestRustBetweenness:
 
         # Should be approximately equal
         for node in G.nodes():
-            assert abs(nx_scores[node] - our_scores[node]) < 0.01, (
-                f"Mismatch for {node}: NX={nx_scores[node]}, Ours={our_scores[node]}"
-            )
+            assert (
+                abs(nx_scores[node] - our_scores[node]) < 0.01
+            ), f"Mismatch for {node}: NX={nx_scores[node]}, Ours={our_scores[node]}"
 
 
 class TestMCPTimingInjection:

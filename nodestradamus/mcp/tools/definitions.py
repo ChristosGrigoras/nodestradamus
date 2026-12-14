@@ -27,7 +27,10 @@ ANALYZE_DEPS_TOOL = Tool(
             },
             "languages": {
                 "type": "array",
-                "items": {"type": "string", "enum": ["python", "typescript", "rust", "sql", "bash", "json"]},
+                "items": {
+                    "type": "string",
+                    "enum": ["python", "typescript", "rust", "sql", "bash", "json"],
+                },
                 "description": "Languages to analyze. If not specified, auto-detects from files present.",
             },
             "full_graph": {
@@ -253,7 +256,15 @@ ANALYZE_GRAPH_TOOL = Tool(
             },
             "algorithm": {
                 "type": "string",
-                "enum": ["pagerank", "betweenness", "communities", "cycles", "path", "hierarchy", "layers"],
+                "enum": [
+                    "pagerank",
+                    "betweenness",
+                    "communities",
+                    "cycles",
+                    "path",
+                    "hierarchy",
+                    "layers",
+                ],
                 "description": "Algorithm to run",
             },
             "top_n": {
@@ -289,13 +300,13 @@ ANALYZE_GRAPH_TOOL = Tool(
                 "description": (
                     "Layer definitions for architecture validation (required for layers algorithm). "
                     "Ordered list of layers from top (API/presentation) to bottom (domain/infrastructure). "
-                    "Each layer is a list of path prefixes. Example: [[\"api/\", \"routes/\"], [\"services/\"], [\"models/\"]]"
+                    'Each layer is a list of path prefixes. Example: [["api/", "routes/"], ["services/"], ["models/"]]'
                 ),
             },
             "layer_names": {
                 "type": "array",
                 "items": {"type": "string"},
-                "description": "Human-readable names for layers (for layers algorithm). Example: [\"API\", \"Services\", \"Domain\"]",
+                "description": 'Human-readable names for layers (for layers algorithm). Example: ["API", "Services", "Domain"]',
             },
             "exclude_tests": {
                 "type": "boolean",

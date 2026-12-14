@@ -532,7 +532,8 @@ def analyze_deps_smart(
 
     # Filter entry points to actual file paths (not script entries)
     seed_entries = [
-        ep for ep in scout_result.entry_points
+        ep
+        for ep in scout_result.entry_points
         if not ep.startswith("[script:") and (repo_path / ep).exists()
     ]
 

@@ -395,7 +395,9 @@ def parse_file(
                 parent = _extract_class_parent_js(node)
 
             if parent:
-                edges.append(CodeEdge(source=class_id, target=parent, type="extends", resolved=False))
+                edges.append(
+                    CodeEdge(source=class_id, target=parent, type="extends", resolved=False)
+                )
 
     # Extract constants (module-level UPPER_CASE assignments)
     constants: list[dict] = []
@@ -428,9 +430,7 @@ def parse_file(
 
     # Extract internal calls (function-to-function calls within this file)
     # Build set of defined function names first
-    defined_functions = {
-        node.name for node in nodes if node.type == "function"
-    }
+    defined_functions = {node.name for node in nodes if node.type == "function"}
 
     internal_calls: list[dict] = []
     if language == "python":
@@ -688,11 +688,12 @@ def parse_directory(
                 effective_workers,
             )
 
-            with ProcessPoolExecutor(max_workers=effective_workers, mp_context=_MP_CONTEXT) as executor:
+            with ProcessPoolExecutor(
+                max_workers=effective_workers, mp_context=_MP_CONTEXT
+            ) as executor:
                 # Submit all parsing tasks
                 future_to_path = {
-                    executor.submit(_parse_file_to_dicts, fp, directory): fp
-                    for fp in stale_files
+                    executor.submit(_parse_file_to_dicts, fp, directory): fp for fp in stale_files
                 }
 
                 # Collect results as they complete with progress bar

@@ -65,7 +65,7 @@ class TestParseFrontmatter:
 
     def test_valid_frontmatter(self):
         """Test parsing valid frontmatter."""
-        content = '''---
+        content = """---
 description: Test rule
 globs: "**/*.py"
 alwaysApply: false
@@ -74,7 +74,7 @@ alwaysApply: false
 # Test Rule
 
 Content here.
-'''
+"""
         frontmatter, body, errors = parse_frontmatter(content)
 
         assert frontmatter is not None
@@ -96,25 +96,25 @@ Content here.
 
     def test_missing_description(self):
         """Test handling missing description field."""
-        content = '''---
+        content = """---
 globs: "**/*"
 ---
 
 # Content
-'''
+"""
         frontmatter, body, errors = parse_frontmatter(content)
 
         assert any("description" in e.lower() for e in errors)
 
     def test_boolean_parsing(self):
         """Test parsing boolean values."""
-        content = '''---
+        content = """---
 description: Test
 alwaysApply: true
 ---
 
 Content
-'''
+"""
         frontmatter, body, errors = parse_frontmatter(content)
 
         assert frontmatter["alwaysApply"] is True
@@ -175,13 +175,13 @@ class TestValidateRulesDirectory:
 
         # Create two files with same rule number
         for name in ["100-python.mdc", "100-javascript.mdc"]:
-            (rules_dir / name).write_text('''---
+            (rules_dir / name).write_text("""---
 description: Test
 globs: "**/*"
 ---
 
 # Test
-''')
+""")
 
         results = validate_rules_directory(rules_dir)
 

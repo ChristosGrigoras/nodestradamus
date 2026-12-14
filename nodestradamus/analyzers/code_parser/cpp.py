@@ -43,12 +43,14 @@ def _extract_cpp_constants(tree: Node) -> list[dict]:
                 value_text = value_node.text.decode().strip()
                 value_preview = value_text[:50] + ("..." if len(value_text) > 50 else "")
 
-            constants.append({
-                "name": name,
-                "line": node.start_point[0] + 1,
-                "end_line": node.end_point[0] + 1,
-                "value_preview": value_preview,
-            })
+            constants.append(
+                {
+                    "name": name,
+                    "line": node.start_point[0] + 1,
+                    "end_line": node.end_point[0] + 1,
+                    "value_preview": value_preview,
+                }
+            )
 
     # Extract const/constexpr declarations
     for node in _find_nodes(tree, {"declaration"}):
@@ -89,12 +91,14 @@ def _extract_cpp_constants(tree: Node) -> list[dict]:
                 value_part = node_text.split("=", 1)[1].strip().rstrip(";")
                 value_preview = value_part[:50] + ("..." if len(value_part) > 50 else "")
 
-            constants.append({
-                "name": name,
-                "line": node.start_point[0] + 1,
-                "end_line": node.end_point[0] + 1,
-                "value_preview": value_preview,
-            })
+            constants.append(
+                {
+                    "name": name,
+                    "line": node.start_point[0] + 1,
+                    "end_line": node.end_point[0] + 1,
+                    "value_preview": value_preview,
+                }
+            )
 
     return constants
 
@@ -146,11 +150,13 @@ def _extract_cpp_internal_calls(
                     callee_name = field.text.decode()
 
             if callee_name and callee_name in defined_functions and callee_name != caller_name:
-                calls.append({
-                    "caller": caller_name,
-                    "callee": callee_name,
-                    "line": call_node.start_point[0] + 1,
-                })
+                calls.append(
+                    {
+                        "caller": caller_name,
+                        "callee": callee_name,
+                        "line": call_node.start_point[0] + 1,
+                    }
+                )
 
     return calls
 
@@ -229,13 +235,15 @@ def _extract_cpp_includes(
         # Extract the header name (last part of path)
         header_name = Path(include_path).stem
 
-        includes.append({
-            "source": include_path,
-            "names": [header_name],
-            "line": node.start_point[0] + 1,
-            "is_system_header": is_system_header,
-            "raw_path": path_text,
-        })
+        includes.append(
+            {
+                "source": include_path,
+                "names": [header_name],
+                "line": node.start_point[0] + 1,
+                "is_system_header": is_system_header,
+                "raw_path": path_text,
+            }
+        )
 
     return includes
 
@@ -338,11 +346,13 @@ def _extract_cpp_namespaces(tree: Node) -> list[dict]:
         name_node = _get_child_by_field(node, "name")
         name = name_node.text.decode() if name_node else "(anonymous)"
 
-        namespaces.append({
-            "name": name,
-            "line": node.start_point[0] + 1,
-            "end_line": node.end_point[0] + 1,
-        })
+        namespaces.append(
+            {
+                "name": name,
+                "line": node.start_point[0] + 1,
+                "end_line": node.end_point[0] + 1,
+            }
+        )
 
     return namespaces
 
@@ -392,11 +402,13 @@ def _extract_cpp_templates(tree: Node) -> list[dict]:
                         break
 
             if name:
-                templates.append({
-                    "name": name,
-                    "line": node.start_point[0] + 1,
-                    "parameters": params,
-                    "kind": templated.type,
-                })
+                templates.append(
+                    {
+                        "name": name,
+                        "line": node.start_point[0] + 1,
+                        "parameters": params,
+                        "kind": templated.type,
+                    }
+                )
 
     return templates

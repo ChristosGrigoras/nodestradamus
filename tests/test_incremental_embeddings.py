@@ -33,8 +33,7 @@ def temp_repo():
         repo = Path(tmpdir)
 
         # Create initial files
-        (repo / "module_a.py").write_text(
-            '''
+        (repo / "module_a.py").write_text('''
 def function_one():
     """First function."""
     x = 1
@@ -45,11 +44,9 @@ def function_one():
 def function_two():
     """Second function."""
     return "hello world"
-'''
-        )
+''')
 
-        (repo / "module_b.py").write_text(
-            '''
+        (repo / "module_b.py").write_text('''
 class MyClass:
     """A sample class."""
 
@@ -58,8 +55,7 @@ class MyClass:
 
     def get_value(self):
         return self.value
-'''
-        )
+''')
 
         yield repo
 
@@ -156,13 +152,11 @@ class TestIncrementalEmbeddings:
         chunks1 = result1["metadata"]["chunks_extracted"]
 
         # Add a new file
-        (temp_repo / "module_c.py").write_text(
-            '''
+        (temp_repo / "module_c.py").write_text('''
 def new_function():
     """A new function."""
     return 42
-'''
-        )
+''')
 
         # Second run
         result2 = compute_embeddings(str(temp_repo))
@@ -194,8 +188,7 @@ def new_function():
 
         # Modify an existing file (only change content, not structure)
         # Keep function_two unchanged and at same position
-        (temp_repo / "module_a.py").write_text(
-            '''
+        (temp_repo / "module_a.py").write_text('''
 def function_one():
     """First function - MODIFIED."""
     x = 100
@@ -207,8 +200,7 @@ def function_one():
 def function_two():
     """Second function."""
     return "hello world"
-'''
-        )
+''')
 
         # Second run
         result2 = compute_embeddings(str(temp_repo))

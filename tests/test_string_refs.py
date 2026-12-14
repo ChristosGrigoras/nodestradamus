@@ -21,11 +21,11 @@ class TestPythonStringExtraction:
 
     def test_extracts_function_call_strings(self, tmp_path: Path) -> None:
         """Test extraction of strings from function calls."""
-        code = '''
+        code = """
 def main():
     config = open("config/settings.yaml")
     data = load("data.json")
-'''
+"""
         py_file = tmp_path / "test.py"
         py_file.write_text(code)
 
@@ -46,10 +46,10 @@ def main():
 
     def test_extracts_variable_assignments(self, tmp_path: Path) -> None:
         """Test extraction of strings from variable assignments."""
-        code = '''
+        code = """
 REDIS_CHANNEL = "events/notifications"
 DATABASE_URL = "postgresql://localhost/db"
-'''
+"""
         py_file = tmp_path / "config.py"
         py_file.write_text(code)
 
@@ -68,12 +68,12 @@ DATABASE_URL = "postgresql://localhost/db"
 
     def test_extracts_dictionary_values(self, tmp_path: Path) -> None:
         """Test extraction of strings from dictionaries."""
-        code = '''
+        code = """
 config = {
     "host": "localhost",
     "channel": "pubsub/events",
 }
-'''
+"""
         py_file = tmp_path / "settings.py"
         py_file.write_text(code)
 
@@ -90,14 +90,14 @@ config = {
 
     def test_filters_noise_strings(self, tmp_path: Path) -> None:
         """Test that short/noise strings are filtered out."""
-        code = '''
+        code = """
 x = ""
 y = " "
 z = "a"
 mode = "r"
 encoding = "utf-8"
 real_value = "important_config_path"
-'''
+"""
         py_file = tmp_path / "test.py"
         py_file.write_text(code)
 
@@ -118,11 +118,11 @@ real_value = "important_config_path"
 
     def test_captures_class_context(self, tmp_path: Path) -> None:
         """Test that class context is captured."""
-        code = '''
+        code = """
 class DatabaseService:
     def connect(self):
         return self.pool.get("db://production")
-'''
+"""
         py_file = tmp_path / "service.py"
         py_file.write_text(code)
 
@@ -156,14 +156,14 @@ class TestTypeScriptStringExtraction:
 
     def test_extracts_import_strings(self, tmp_path: Path) -> None:
         """Test extraction of strings from various locations."""
-        code = '''
+        code = """
 const config = require("./config.json");
 const API_URL = "https://api.example.com";
 
 function connect() {
     return fetch("https://api.example.com/users");
 }
-'''
+"""
         ts_file = tmp_path / "app.js"
         ts_file.write_text(code)
 
@@ -179,10 +179,10 @@ function connect() {
 
     def test_extracts_variable_assignments(self, tmp_path: Path) -> None:
         """Test extraction of strings from variable assignments."""
-        code = '''
+        code = """
 const CHANNEL_NAME = "events/notifications";
 let dbUrl = "mongodb://localhost:27017";
-'''
+"""
         ts_file = tmp_path / "config.ts"
         ts_file.write_text(code)
 
@@ -201,12 +201,12 @@ let dbUrl = "mongodb://localhost:27017";
 
     def test_extracts_function_call_arguments(self, tmp_path: Path) -> None:
         """Test extraction of strings from function call arguments."""
-        code = '''
+        code = """
 function setup() {
     redis.subscribe("channel/updates");
     db.connect("postgresql://localhost/app");
 }
-'''
+"""
         ts_file = tmp_path / "setup.ts"
         ts_file.write_text(code)
 
@@ -226,12 +226,12 @@ function setup() {
 
     def test_filters_noise_strings(self, tmp_path: Path) -> None:
         """Test that short/noise strings are filtered out."""
-        code = '''
+        code = """
 const x = "";
 const y = " ";
 const method = "GET";
 const realValue = "important_path/config";
-'''
+"""
         ts_file = tmp_path / "test.ts"
         ts_file.write_text(code)
 
@@ -250,13 +250,13 @@ const realValue = "important_path/config";
 
     def test_captures_class_context(self, tmp_path: Path) -> None:
         """Test that class context is captured."""
-        code = '''
+        code = """
 class ApiClient {
     async fetch() {
         return await fetch("https://api.example.com/data");
     }
 }
-'''
+"""
         ts_file = tmp_path / "client.ts"
         ts_file.write_text(code)
 
@@ -286,10 +286,10 @@ class ApiClient {
 
     def test_handles_template_strings(self, tmp_path: Path) -> None:
         """Test extraction from template strings."""
-        code = '''
+        code = """
 const greeting = `Hello, World!`;
 const message = `Important message here`;
-'''
+"""
         ts_file = tmp_path / "messages.ts"
         ts_file.write_text(code)
 

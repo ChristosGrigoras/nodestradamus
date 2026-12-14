@@ -138,11 +138,11 @@ class TestPythonStringExtraction:
 
     def test_extracts_function_call_strings(self, tmp_path: Path) -> None:
         """Test extraction of strings from function calls."""
-        code = '''
+        code = """
 def main():
     config = open("config/settings.yaml")
     data = load("data.json")
-'''
+"""
         py_file = tmp_path / "test.py"
         py_file.write_text(code)
 
@@ -157,10 +157,10 @@ def main():
 
     def test_extracts_variable_assignments(self, tmp_path: Path) -> None:
         """Test extraction of strings from variable assignments."""
-        code = '''
+        code = """
 REDIS_CHANNEL = "events/notifications"
 DATABASE_URL = "postgresql://localhost/db"
-'''
+"""
         py_file = tmp_path / "config.py"
         py_file.write_text(code)
 
@@ -175,11 +175,11 @@ DATABASE_URL = "postgresql://localhost/db"
 
     def test_captures_context(self, tmp_path: Path) -> None:
         """Test that context is captured correctly."""
-        code = '''
+        code = """
 class DatabaseService:
     def connect(self):
         return self.pool.get("db://production")
-'''
+"""
         py_file = tmp_path / "service.py"
         py_file.write_text(code)
 
@@ -209,11 +209,11 @@ class DatabaseService:
 
     def test_filters_noise(self, tmp_path: Path) -> None:
         """Test that noise strings are filtered."""
-        code = '''
+        code = """
 x = ""
 y = "utf-8"
 real = "important_config"
-'''
+"""
         py_file = tmp_path / "test.py"
         py_file.write_text(code)
 
@@ -239,10 +239,10 @@ class TestTypeScriptStringExtraction:
 
     def test_extracts_import_strings(self, tmp_path: Path) -> None:
         """Test extraction from import statements."""
-        code = '''
+        code = """
 const config = require("./config.json");
 const API_URL = "https://api.example.com";
-'''
+"""
         ts_file = tmp_path / "app.js"
         ts_file.write_text(code)
 
@@ -257,11 +257,11 @@ const API_URL = "https://api.example.com";
 
     def test_extracts_function_call_arguments(self, tmp_path: Path) -> None:
         """Test extraction from function call arguments."""
-        code = '''
+        code = """
 function setup() {
     redis.subscribe("channel/updates");
 }
-'''
+"""
         ts_file = tmp_path / "setup.ts"
         ts_file.write_text(code)
 
@@ -279,13 +279,13 @@ function setup() {
 
     def test_captures_class_context(self, tmp_path: Path) -> None:
         """Test that class context is captured."""
-        code = '''
+        code = """
 class ApiClient {
     async fetch() {
         return await fetch("https://api.example.com/data");
     }
 }
-'''
+"""
         ts_file = tmp_path / "client.ts"
         ts_file.write_text(code)
 
@@ -300,10 +300,10 @@ class ApiClient {
 
     def test_handles_template_strings(self, tmp_path: Path) -> None:
         """Test extraction from template strings."""
-        code = '''
+        code = """
 const greeting = `Hello, World!`;
 const message = `Important message here`;
-'''
+"""
         ts_file = tmp_path / "messages.ts"
         ts_file.write_text(code)
 
@@ -328,10 +328,10 @@ const message = `Important message here`;
 
     def test_filters_noise(self, tmp_path: Path) -> None:
         """Test that noise strings are filtered."""
-        code = '''
+        code = """
 const method = "GET";
 const realValue = "important_path/config";
-'''
+"""
         ts_file = tmp_path / "test.ts"
         ts_file.write_text(code)
 
@@ -390,12 +390,12 @@ class TestRustStringExtraction:
 
     def test_extracts_string_literals(self, tmp_path: Path) -> None:
         """Test extraction of Rust string literals."""
-        code = r'''
+        code = r"""
 fn main() {
     let msg = "Hello, World!";
     println!("{}", msg);
 }
-'''
+"""
         rs_file = tmp_path / "main.rs"
         rs_file.write_text(code)
 
@@ -431,11 +431,11 @@ class TestBashStringExtraction:
 
     def test_extracts_string_literals(self, tmp_path: Path) -> None:
         """Test extraction of Bash string literals."""
-        code = '''
+        code = """
 main() {
     echo "hello from bash"
 }
-'''
+"""
         sh_file = tmp_path / "script.sh"
         sh_file.write_text(code)
 

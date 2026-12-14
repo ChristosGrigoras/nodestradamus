@@ -98,6 +98,7 @@ def analyze(repo_path: str, analysis_type: str, language: str, commits: int) -> 
     if analysis_type in ("cooccurrence", "all"):
         try:
             import networkx as nx
+
             cooccurrence_graph = analyze_git_cooccurrence(repo, commits=commits)
             results["cooccurrence"] = nx.node_link_data(cooccurrence_graph)
         except Exception as e:
@@ -233,11 +234,16 @@ def health(
         sys.exit(1)
 
     if G.number_of_nodes() == 0:
-        click.echo(json.dumps({
-            "error": "No nodes found in dependency graph",
-            "summary": {"status": "empty"},
-            "findings": {},
-        }, indent=2))
+        click.echo(
+            json.dumps(
+                {
+                    "error": "No nodes found in dependency graph",
+                    "summary": {"status": "empty"},
+                    "findings": {},
+                },
+                indent=2,
+            )
+        )
         return
 
     click.echo(f"Graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges", err=True)
@@ -287,11 +293,13 @@ def health(
                     file_path = G.nodes[node].get("file", "")
                     if file_path:
                         files_in_cycle.add(file_path)
-                formatted_cycles.append({
-                    "length": len(cycle),
-                    "files": sorted(files_in_cycle),
-                    "cycle": [_short_name(node) for node in cycle],
-                })
+                formatted_cycles.append(
+                    {
+                        "length": len(cycle),
+                        "files": sorted(files_in_cycle),
+                        "cycle": [_short_name(node) for node in cycle],
+                    }
+                )
             report["findings"]["cycles"] = formatted_cycles
             report["summary"]["cycle_count"] = len(cycles)
         except Exception as e:

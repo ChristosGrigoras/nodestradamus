@@ -34,10 +34,10 @@ x = 1
 
     def test_extracts_async_function(self) -> None:
         """Test extraction of async function."""
-        code = '''async def fetch_data(url):
+        code = """async def fetch_data(url):
     response = await client.get(url)
     return response.json()
-'''
+"""
         chunks = _extract_python_chunks(code, "test.py")
         assert len(chunks) == 1
         assert chunks[0]["name"] == "fetch_data"
@@ -59,7 +59,7 @@ x = 1
 
     def test_extracts_multiple_functions(self) -> None:
         """Test extraction of multiple functions."""
-        code = '''def foo():
+        code = """def foo():
     return 1
 
 def bar():
@@ -67,7 +67,7 @@ def bar():
 
 def baz():
     return 3
-'''
+"""
         chunks = _extract_python_chunks(code, "test.py")
         names = {c["name"] for c in chunks}
         assert "foo" in names
@@ -81,10 +81,10 @@ def baz():
 
     def test_no_functions(self) -> None:
         """Test file with no functions or classes."""
-        code = '''x = 1
+        code = """x = 1
 y = 2
 print(x + y)
-'''
+"""
         chunks = _extract_python_chunks(code, "test.py")
         assert chunks == []
 
@@ -94,10 +94,10 @@ class TestJSChunkExtraction:
 
     def test_extracts_function(self) -> None:
         """Test extraction of a function declaration."""
-        code = '''function greet(name) {
+        code = """function greet(name) {
     console.log("Hello, " + name);
 }
-'''
+"""
         chunks = _extract_js_chunks(code, "test.js")
         assert len(chunks) == 1
         assert chunks[0]["name"] == "greet"
@@ -105,18 +105,18 @@ class TestJSChunkExtraction:
 
     def test_extracts_async_function(self) -> None:
         """Test extraction of async function."""
-        code = '''async function fetchData(url) {
+        code = """async function fetchData(url) {
     const response = await fetch(url);
     return response.json();
 }
-'''
+"""
         chunks = _extract_js_chunks(code, "test.js")
         assert len(chunks) == 1
         assert chunks[0]["name"] == "fetchData"
 
     def test_extracts_class(self) -> None:
         """Test extraction of a class."""
-        code = '''class User {
+        code = """class User {
     constructor(name) {
         this.name = name;
     }
@@ -125,7 +125,7 @@ class TestJSChunkExtraction:
         return "Hello, " + this.name;
     }
 }
-'''
+"""
         chunks = _extract_js_chunks(code, "test.js")
         assert len(chunks) >= 1
         class_chunk = next((c for c in chunks if c["name"] == "User"), None)
@@ -134,20 +134,20 @@ class TestJSChunkExtraction:
 
     def test_extracts_arrow_function(self) -> None:
         """Test extraction of const arrow function."""
-        code = '''const add = (a, b) => {
+        code = """const add = (a, b) => {
     return a + b;
 };
-'''
+"""
         chunks = _extract_js_chunks(code, "test.js")
         assert len(chunks) == 1
         assert chunks[0]["name"] == "add"
 
     def test_export_function(self) -> None:
         """Test extraction of exported function."""
-        code = '''export function helper() {
+        code = """export function helper() {
     return true;
 }
-'''
+"""
         chunks = _extract_js_chunks(code, "test.js")
         assert len(chunks) == 1
         assert chunks[0]["name"] == "helper"
@@ -508,9 +508,9 @@ class TestSnippetInResults:
 
             # The snippet should contain relevant code
             snippet = snippets_found[0]["snippet"]
-            assert "def" in snippet or "calculate" in snippet, (
-                f"Snippet should contain code: {snippet}"
-            )
+            assert (
+                "def" in snippet or "calculate" in snippet
+            ), f"Snippet should contain code: {snippet}"
 
     @pytest.mark.requires_local_embeddings
     def test_similar_results_include_snippet(self) -> None:
@@ -613,11 +613,7 @@ class TestDuplicatePreview:
             # Each pair should have preview fields
             for dup in duplicates:
                 # Should have at least one preview
-                has_preview = (
-                    "preview_a" in dup
-                    or "preview_b" in dup
-                    or "preview" in dup
-                )
+                has_preview = "preview_a" in dup or "preview_b" in dup or "preview" in dup
                 assert has_preview, f"Duplicate pair should have preview: {dup}"
 
                 # The combined preview should be set if either individual is set
@@ -692,12 +688,12 @@ class TestPackageScoping:
 
             # All results should be from the core package
             for result in results:
-                assert "packages/core" in result["file"], (
-                    f"Result file should be in packages/core: {result['file']}"
-                )
-                assert "packages/api" not in result["file"], (
-                    f"Result file should not be in packages/api: {result['file']}"
-                )
+                assert (
+                    "packages/core" in result["file"]
+                ), f"Result file should be in packages/core: {result['file']}"
+                assert (
+                    "packages/api" not in result["file"]
+                ), f"Result file should not be in packages/api: {result['file']}"
 
     @pytest.mark.requires_local_embeddings
     def test_similar_with_package_scoping(self) -> None:
@@ -728,9 +724,9 @@ class TestPackageScoping:
 
             # All results should be from libs/alpha
             for result in results:
-                assert "libs/alpha" in result["file"], (
-                    f"Result should be in libs/alpha: {result['file']}"
-                )
+                assert (
+                    "libs/alpha" in result["file"]
+                ), f"Result should be in libs/alpha: {result['file']}"
 
     @pytest.mark.requires_local_embeddings
     def test_duplicates_with_package_scoping(self) -> None:
@@ -771,12 +767,12 @@ class TestPackageScoping:
 
             # All duplicates should be from pkg1
             for dup in duplicates:
-                assert "pkg1" in dup["chunk_a"]["file"], (
-                    f"chunk_a should be in pkg1: {dup['chunk_a']['file']}"
-                )
-                assert "pkg1" in dup["chunk_b"]["file"], (
-                    f"chunk_b should be in pkg1: {dup['chunk_b']['file']}"
-                )
+                assert (
+                    "pkg1" in dup["chunk_a"]["file"]
+                ), f"chunk_a should be in pkg1: {dup['chunk_a']['file']}"
+                assert (
+                    "pkg1" in dup["chunk_b"]["file"]
+                ), f"chunk_b should be in pkg1: {dup['chunk_b']['file']}"
 
     @pytest.mark.requires_local_embeddings
     def test_package_scoped_cache_is_separate(self) -> None:
@@ -799,7 +795,9 @@ class TestPackageScoping:
             assert (cache_dir / "nodestradamus.db").exists(), "SQLite database should exist"
 
             # Verify chunks from both packages are stored
-            assert result["metadata"]["chunks_extracted"] >= 2, "Should have chunks from both packages"
+            assert (
+                result["metadata"]["chunks_extracted"] >= 2
+            ), "Should have chunks from both packages"
 
             # Test that scope filtering works in find_similar_code
             # (package parameter filters results, not separate cache files)

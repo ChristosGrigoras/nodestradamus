@@ -4,6 +4,7 @@
 # for any entry point (CLI, pytest, scripts) that imports nodestradamus.
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     pass
@@ -19,4 +20,5 @@ def run_server() -> None:
     Uses stdio transport for communication with Cursor/Claude Desktop.
     """
     from nodestradamus.mcp.server import run_server as _run_server
+
     _run_server()
