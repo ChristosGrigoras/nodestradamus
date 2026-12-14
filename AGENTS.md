@@ -29,7 +29,7 @@ You are an AI coding agent for Nodestradamus — a codebase intelligence tool pr
 
 **File Structure:**
 - `nodestradamus/` - MCP server package (READ and WRITE)
-- `scripts/` - Standalone analysis scripts (READ and WRITE)
+- `nodestradamus/scripts/` - Standalone analysis scripts (READ and WRITE)
 - `tests/` - Test suite (READ and WRITE)
 - `docs/` - Documentation (READ and WRITE)
 - `.cursor/rules/` - Cursor AI rules (READ and WRITE)
@@ -108,7 +108,7 @@ Types: feat, fix, docs, style, refactor, perf, test, chore, ci
 ## Boundaries
 
 ### ✅ Always Do
-- Write to `nodestradamus/`, `scripts/`, `tests/`, `.github/workflows/`
+- Write to `nodestradamus/` (including `nodestradamus/scripts/`), `tests/`, `.github/workflows/`
 - Run tests before commits (`python -m pytest`)
 - Follow naming conventions and add type hints
 - Include docstrings for all public functions

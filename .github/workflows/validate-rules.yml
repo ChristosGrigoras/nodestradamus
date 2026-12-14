@@ -27,12 +27,12 @@ jobs:
       - name: Validate rules
         run: |
           echo "Validating Cursor rules..."
-          python scripts/validate_rules.py .cursor/rules/
+          python -m nodestradamus.scripts.validate_rules .cursor/rules/
       
       - name: Check for conflicts
         run: |
           echo "Checking for rule conflicts..."
-          python scripts/detect_rule_conflicts.py .cursor/rules/
+          python -m nodestradamus.scripts.detect_rule_conflicts .cursor/rules/
         continue-on-error: true  # Conflicts are warnings, not failures
       
       - name: Summary
@@ -40,7 +40,7 @@ jobs:
         run: |
           echo "## Rule Validation Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          python scripts/validate_rules.py .cursor/rules/ --json | python -c "
+          python -m nodestradamus.scripts.validate_rules .cursor/rules/ --json | python -c "
 import sys, json
 data = json.load(sys.stdin)
 summary = data['summary']

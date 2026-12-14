@@ -56,7 +56,7 @@ priority: 50  # Optional: higher = more important (security = 100)
 2. Create a file with format `NNN-name.mdc`
 3. Add required frontmatter fields (`description`, `globs`, `alwaysApply`)
 4. Keep directives concise (<40 tokens each)
-5. Run validation: `python scripts/validate_rules.py`
+5. Run validation: `python -m nodestradamus.scripts.validate_rules`
 
 ## Validation
 
@@ -64,10 +64,10 @@ Check your rules for issues:
 
 ```bash
 # Validate all rules
-python scripts/validate_rules.py .cursor/rules/
+python -m nodestradamus.scripts.validate_rules .cursor/rules/
 
 # Check for conflicts
-python scripts/detect_rule_conflicts.py .cursor/rules/
+python -m nodestradamus.scripts.detect_rule_conflicts .cursor/rules/
 ```
 
 ## Priority System
@@ -96,6 +96,6 @@ Security rules (priority 100) always take precedence.
 - Verify `alwaysApply` setting
 
 **Conflicting rules?**
-- Run conflict detection: `python scripts/detect_rule_conflicts.py`
+- Run conflict detection: `python -m nodestradamus.scripts.detect_rule_conflicts`
 - Use priority to resolve: higher priority wins
 - Use `200-project.mdc` for project-specific overrides

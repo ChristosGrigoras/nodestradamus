@@ -9,7 +9,7 @@ Usage:
     python analyze_python_deps.py src/ > .cursor/graph/python-deps.json
 
 This module can also be imported and used programmatically:
-    from scripts.analyze_python_deps import analyze_directory
+    from nodestradamus.scripts.analyze_python_deps import analyze_directory
     result = analyze_directory(Path("/path/to/repo"))
 """
 

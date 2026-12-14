@@ -37,7 +37,7 @@ jobs:
         run: python -m pytest -v --tb=short -m "not slow"
 
       - name: Run mypy
-        run: python -m mypy nodestradamus scripts
+        run: python -m mypy nodestradamus
 
       - name: Run ruff
         run: python -m ruff check .

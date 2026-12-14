@@ -16,7 +16,7 @@ import networkx as nx
 
 # Try to import Rust extension for accelerated graph algorithms
 try:
-    import nodestradamus_graph as _rust
+    from nodestradamus import nodestradamus_graph as _rust
 
     _HAS_RUST = True
 except ImportError:

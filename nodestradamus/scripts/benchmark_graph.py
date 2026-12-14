@@ -5,8 +5,8 @@ Compares performance of Rust-accelerated graph algorithms against
 pure NetworkX implementations on real codebases.
 
 Usage:
-    python scripts/benchmark_graph.py /path/to/repo
-    python scripts/benchmark_graph.py /tmp/test-repos/langchain
+    python -m nodestradamus.scripts.benchmark_graph /path/to/repo
+    python -m nodestradamus.scripts.benchmark_graph /tmp/test-repos/langchain
 """
 
 import argparse
@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 # Add parent to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from nodestradamus.analyzers import graph_algorithms
 from nodestradamus.analyzers.deps import analyze_deps
