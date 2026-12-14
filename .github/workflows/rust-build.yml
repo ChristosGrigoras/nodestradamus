@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "rust/**"
+      - "pyproject.toml"
       - ".github/workflows/rust-build.yml"
   pull_request:
     branches: [main]
     paths:
       - "rust/**"
+      - "pyproject.toml"
       - ".github/workflows/rust-build.yml"
   workflow_dispatch:
 
@@ -38,8 +40,9 @@ jobs:
         run: pip install maturin
 
       - name: Build wheel
-        working-directory: rust
-        run: maturin build --release
+        # From the repo root, so maturin reads [tool.maturin] in pyproject.toml
+        # and packages nodestradamus/ with the extension inside it.
+        run: maturin build --release --out dist
 
       - name: Run Rust tests
         working-directory: rust
@@ -47,8 +50,13 @@ jobs:
 
       - name: Install wheel and test import
         run: |
-          pip install rust/target/wheels/*.whl
+          pip install dist/*.whl
+          # Run outside the checkout so the installed wheel is imported,
+          # not the source tree.
+          cd "$RUNNER_TEMP"
           python -c "from nodestradamus import nodestradamus_graph; print('Import successful')"
+          python -c "import nodestradamus.analyzers, nodestradamus.scripts; print('Package import successful')"
+          nodestradamus --help > /dev/null && echo "CLI entry point works"
           python -c "
           from nodestradamus import nodestradamus_graph
           # Test pagerank
@@ -72,7 +80,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.os }}-py${{ matrix.python-version }}
-          path: rust/target/wheels/*.whl
+          path: dist/*.whl
           retention-days: 14
 
   # Run integration tests with the built wheel
