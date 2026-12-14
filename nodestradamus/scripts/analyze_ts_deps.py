@@ -9,7 +9,7 @@ Usage:
     python analyze_ts_deps.py src/ > .cursor/graph/ts-deps.json
 
 This module can also be imported and used programmatically:
-    from scripts.analyze_ts_deps import analyze_directory
+    from nodestradamus.scripts.analyze_ts_deps import analyze_directory
     result = analyze_directory(Path("/path/to/repo"))
 """
 

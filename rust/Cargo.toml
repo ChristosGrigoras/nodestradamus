@@ -1,6 +1,6 @@
 [package]
 name = "nodestradamus_graph"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Rust graph algorithms for Nodestradamus"
 license = "MIT"
@@ -10,6 +10,8 @@ name = "nodestradamus_graph"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.22", features = ["extension-module"] }
+# extension-module is enabled by maturin (pyproject.toml [tool.maturin]
+# features); leaving it off here lets `cargo test` link against libpython.
+pyo3 = "0.22"
 petgraph = "0.6"
 rustc-hash = "2.0"

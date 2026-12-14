@@ -1,6 +1,6 @@
 [project]
 name = "nodestradamus"
-version = "0.1.0"
+version = "0.1.1"
 description = "See what breaks before you break it. Codebase intelligence for AI assistants."
 readme = { file = "README.md", content-type = "text/markdown" }
 license = { text = "MIT" }
@@ -62,13 +62,13 @@ all = [
 
 [project.scripts]
 nodestradamus = "nodestradamus.cli:main"
-analyze-python-deps = "scripts.analyze_python_deps:main"
-analyze-git-cooccurrence = "scripts.analyze_git_cooccurrence:main"
-analyze-ts-deps = "scripts.analyze_ts_deps:main"
-validate-rules = "scripts.validate_rules:main"
-merge-graphs = "scripts.merge_graphs:main"
-detect-rule-conflicts = "scripts.detect_rule_conflicts:main"
-benchmark-graph = "scripts.benchmark_graph:main"
+analyze-python-deps = "nodestradamus.scripts.analyze_python_deps:main"
+analyze-git-cooccurrence = "nodestradamus.scripts.analyze_git_cooccurrence:main"
+analyze-ts-deps = "nodestradamus.scripts.analyze_ts_deps:main"
+validate-rules = "nodestradamus.scripts.validate_rules:main"
+merge-graphs = "nodestradamus.scripts.merge_graphs:main"
+detect-rule-conflicts = "nodestradamus.scripts.detect_rule_conflicts:main"
+benchmark-graph = "nodestradamus.scripts.benchmark_graph:main"
 
 [build-system]
 requires = ["maturin>=1.4,<2.0"]
@@ -78,7 +78,10 @@ build-backend = "maturin"
 manifest-path = "rust/Cargo.toml"
 python-source = "."
 features = ["pyo3/extension-module"]
-module-name = "nodestradamus_graph"
+# The Rust extension is a submodule of the Python package. With a top-level
+# name, maturin packaged only the extension and left nodestradamus/ out of
+# the wheel.
+module-name = "nodestradamus.nodestradamus_graph"
 include = ["LICENSE", "README.md"]
 
 [tool.black]

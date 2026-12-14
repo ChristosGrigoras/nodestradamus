@@ -24,15 +24,21 @@ jobs:
         with:
           python-version: '3.12'
       
+      - name: Install dependencies
+        # Runtime dependencies only; the rule scripts need no Rust build.
+        run: |
+          python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']))" > /tmp/deps.txt
+          pip install -r /tmp/deps.txt
+
       - name: Validate rules
         run: |
           echo "Validating Cursor rules..."
-          python scripts/validate_rules.py .cursor/rules/
+          python -m nodestradamus.scripts.validate_rules .cursor/rules/
       
       - name: Check for conflicts
         run: |
           echo "Checking for rule conflicts..."
-          python scripts/detect_rule_conflicts.py .cursor/rules/
+          python -m nodestradamus.scripts.detect_rule_conflicts .cursor/rules/
         continue-on-error: true  # Conflicts are warnings, not failures
       
       - name: Summary
@@ -40,12 +46,6 @@ jobs:
         run: |
           echo "## Rule Validation Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          python scripts/validate_rules.py .cursor/rules/ --json | python -c "
-import sys, json
-data = json.load(sys.stdin)
-summary = data['summary']
-print(f\"- **Total rules:** {summary['total']}\")
-print(f\"- **Valid:** {summary['valid']}\")
-print(f\"- **Warnings:** {summary['with_warnings']}\")
-print(f\"- **Errors:** {summary['with_errors']}\")
-" >> $GITHUB_STEP_SUMMARY || echo "Could not generate summary" >> $GITHUB_STEP_SUMMARY
+          python -m nodestradamus.scripts.validate_rules .cursor/rules/ --json \
+            | jq -r '.summary | "- **Total rules:** \(.total)\n- **Valid:** \(.valid)\n- **Warnings:** \(.with_warnings)\n- **Errors:** \(.with_errors)"' \
+            >> $GITHUB_STEP_SUMMARY || echo "Could not generate summary" >> $GITHUB_STEP_SUMMARY

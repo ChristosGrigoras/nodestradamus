@@ -7,8 +7,8 @@ Measures:
 3. Identifies which tools have the most overhead
 
 Usage:
-    python scripts/benchmark_mcp_tools.py /path/to/repo
-    python scripts/benchmark_mcp_tools.py .  # Current directory
+    python -m nodestradamus.scripts.benchmark_mcp_tools /path/to/repo
+    python -m nodestradamus.scripts.benchmark_mcp_tools .  # Current directory
 """
 
 import argparse
@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 # Add parent to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from nodestradamus.analyzers import analyze_git_cooccurrence, project_scout
 from nodestradamus.analyzers.deps import analyze_deps

@@ -17,7 +17,7 @@ MCP server for codebase intelligence. Provides AI assistants with dependency gra
   - `mcp/` — MCP server and tool definitions
   - `models/` — Pydantic models
 - `.cursor/rules/` — Cursor AI rules
-- `scripts/` — Standalone analysis scripts
+- `nodestradamus/scripts/` — Standalone analysis scripts
 - `tests/` — Test suite
 
 ## MCP Tools (16 total)

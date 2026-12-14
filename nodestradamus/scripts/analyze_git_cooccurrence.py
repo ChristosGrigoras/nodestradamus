@@ -9,7 +9,7 @@ Usage:
     python analyze_git_cooccurrence.py --commits 200 > .cursor/graph/co-occurrence.json
 
 This module can also be imported and used programmatically:
-    from scripts.analyze_git_cooccurrence import analyze_cooccurrence
+    from nodestradamus.scripts.analyze_git_cooccurrence import analyze_cooccurrence
     result = analyze_cooccurrence(Path("/path/to/repo"), num_commits=500)
 """
 

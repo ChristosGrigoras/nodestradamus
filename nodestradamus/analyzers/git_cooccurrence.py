@@ -8,7 +8,7 @@ from pathlib import Path
 
 import networkx as nx
 
-from scripts.analyze_git_cooccurrence import GitError, analyze_cooccurrence
+from nodestradamus.scripts.analyze_git_cooccurrence import GitError, analyze_cooccurrence
 
 
 class AnalysisError(Exception):

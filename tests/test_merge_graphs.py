@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from scripts.merge_graphs import (
+from nodestradamus.scripts.merge_graphs import (
     detect_graph_type,
     find_cross_language_connections,
     load_graph,

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.analyze_ts_deps import (
+from nodestradamus.scripts.analyze_ts_deps import (
     analyze_directory,
     analyze_file,
     extract_definitions,

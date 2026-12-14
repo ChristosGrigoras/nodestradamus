@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.analyze_ts_treesitter import (
+from nodestradamus.scripts.analyze_ts_treesitter import (
     PathAliasResolver,
     analyze_directory,
     resolve_import_path,
