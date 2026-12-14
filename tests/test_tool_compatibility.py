@@ -177,6 +177,7 @@ class TestAnalyzeStringsModes:
 class TestSemanticAnalysisModes:
     """Test that semantic_analysis works with all mode options."""
 
+    @pytest.mark.requires_local_embeddings
     @pytest.mark.asyncio
     async def test_search_returns_results(self) -> None:
         """semantic_analysis with mode='search' returns search results."""
@@ -194,6 +195,7 @@ class TestSemanticAnalysisModes:
         assert "results" in parsed
         assert "count" in parsed
 
+    @pytest.mark.requires_local_embeddings
     @pytest.mark.asyncio
     async def test_similar_returns_results(self) -> None:
         """semantic_analysis with mode='similar' returns similar code."""
@@ -211,6 +213,7 @@ class TestSemanticAnalysisModes:
         assert "count" in parsed
         assert "query_type" in parsed
 
+    @pytest.mark.requires_local_embeddings
     @pytest.mark.asyncio
     async def test_duplicates_returns_results(self) -> None:
         """semantic_analysis with mode='duplicates' returns duplicate code."""
@@ -399,6 +402,7 @@ class TestCodebaseHealthWorkflow:
         assert "health" in parsed["summary"]
         assert "checks_run" in parsed["summary"]
 
+    @pytest.mark.requires_local_embeddings
     @pytest.mark.asyncio
     async def test_runs_all_checks_by_default(self) -> None:
         """codebase_health runs all checks when none specified."""

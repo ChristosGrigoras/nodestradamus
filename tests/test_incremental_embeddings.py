@@ -113,6 +113,7 @@ class TestChunkKey:
 class TestIncrementalEmbeddings:
     """Tests for incremental embedding updates."""
 
+    @pytest.mark.requires_local_embeddings
     def test_first_run_creates_all_embeddings(self, temp_repo):
         """First run should embed all chunks."""
         result = compute_embeddings(str(temp_repo))
@@ -125,6 +126,7 @@ class TestIncrementalEmbeddings:
         chunk_data = get_chunk_hashes_with_faiss_ids(conn)
         assert len(chunk_data) > 0
 
+    @pytest.mark.requires_local_embeddings
     def test_second_run_reuses_embeddings(self, temp_repo):
         """Second run with no changes should reuse all embeddings."""
         # First run
@@ -146,6 +148,7 @@ class TestIncrementalEmbeddings:
             assert incremental["changed"] == 0
             assert incremental["new"] == 0
 
+    @pytest.mark.requires_local_embeddings
     def test_new_file_only_embeds_new_chunks(self, temp_repo):
         """Adding a new file should only embed the new chunks."""
         # First run
@@ -176,6 +179,7 @@ def new_function():
             # Original chunks should be unchanged
             assert incremental["unchanged"] >= chunks1 - 1  # Allow for some variation
 
+    @pytest.mark.requires_local_embeddings
     def test_modified_file_reembeds_changed_chunks(self, temp_repo):
         """Modifying a file should re-embed only the changed chunks.
 
@@ -219,6 +223,7 @@ def function_two():
             # Not all chunks should need re-embedding
             assert incremental["reused"] >= 1
 
+    @pytest.mark.requires_local_embeddings
     def test_deleted_file_removes_chunks(self, temp_repo):
         """Deleting a file should result in fewer chunks."""
         # First run
@@ -246,6 +251,7 @@ class TestLoadExistingEmbeddings:
         assert embeddings == {}
         assert model is None
 
+    @pytest.mark.requires_local_embeddings
     def test_returns_data_after_compute(self, temp_repo):
         """Returns chunk data after embeddings are computed."""
         # Compute embeddings first
@@ -258,6 +264,7 @@ class TestLoadExistingEmbeddings:
         # embeddings may be empty if FAISS is not available
         assert model is not None
 
+    @pytest.mark.requires_local_embeddings
     def test_chunk_data_includes_faiss_ids(self, temp_repo):
         """Chunk data includes faiss_ids for embedding reuse."""
         compute_embeddings(str(temp_repo))
@@ -275,6 +282,7 @@ class TestLoadExistingEmbeddings:
 class TestChunkHashesWithFaissIds:
     """Tests for the new get_chunk_hashes_with_faiss_ids function."""
 
+    @pytest.mark.requires_local_embeddings
     def test_returns_correct_structure(self, temp_repo):
         """Returns correct data structure."""
         compute_embeddings(str(temp_repo))
@@ -287,6 +295,7 @@ class TestChunkHashesWithFaissIds:
             assert isinstance(value, tuple)
             assert len(value) == 2
 
+    @pytest.mark.requires_local_embeddings
     def test_faiss_ids_are_sequential(self, temp_repo):
         """FAISS IDs should be sequential starting from 0."""
         compute_embeddings(str(temp_repo))
