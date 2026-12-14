@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **MCP server failed to start on fresh installs**: `mcp` 2.x removed `Server.list_tools()` / `call_tool()`, so 0.1.1 crashed in `create_server()`. Requires `mcp>=1.0.0,<2` (0.1.2).
+- **Local embeddings dependency was undeclared**: `sentence-transformers` (the default local provider) is now the optional extra `nodestradamus[local]`.
 - **Wheel shipped without the Python package**: the published wheel held only the Rust extension, so imports and all console scripts failed. The extension is now built as `nodestradamus.nodestradamus_graph`, and `scripts/` moved to `nodestradamus/scripts/`, so the wheel carries everything.
 - **Embedding generation stalls on large codebases**: Fixed issue where the Mistral embedding provider would get stuck when encountering problematic code chunks (e.g., binary data, excessively long strings). Added binary search fallback mechanism that isolates and skips individual bad chunks while continuing to process the rest of the batch.
 - **Streaming progress counter not incrementing**: Fixed `_compute_embeddings_streaming` to correctly update the total chunks counter based on successfully embedded items only.

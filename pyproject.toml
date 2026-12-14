@@ -1,6 +1,6 @@
 [project]
 name = "nodestradamus"
-version = "0.1.1"
+version = "0.1.2"
 description = "See what breaks before you break it. Codebase intelligence for AI assistants."
 readme = { file = "README.md", content-type = "text/markdown" }
 license = { text = "MIT" }
