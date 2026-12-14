@@ -9,7 +9,7 @@ except ImportError:
     pass
 
 # Keep in sync with pyproject.toml [project] version (CI checks this).
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 def run_server() -> None:
