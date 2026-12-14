@@ -249,6 +249,7 @@ class TestNoMatchError:
 class TestGetSemanticallyRelated:
     """Tests for semantic similarity in impact analysis."""
 
+    @pytest.mark.requires_local_embeddings
     def test_finds_similar_code_not_in_graph(self) -> None:
         """Should find semantically similar code outside dependency graph."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -303,6 +304,7 @@ class TestGetSemanticallyRelated:
                 calc_sim = next(r.similarity for r in results if r.name == "calculate_sum")
                 assert admin_sim >= calc_sim
 
+    @pytest.mark.requires_local_embeddings
     def test_excludes_connected_nodes(self) -> None:
         """Should exclude nodes already in dependency graph."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -333,6 +335,7 @@ class TestGetSemanticallyRelated:
             ids = [r.id for r in results]
             assert "py:b.py::process_response" not in ids
 
+    @pytest.mark.requires_local_embeddings
     def test_excludes_same_file(self) -> None:
         """Should exclude functions from the same file."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -382,6 +385,7 @@ def handle_post(request):
 
             assert results == []
 
+    @pytest.mark.requires_local_embeddings
     def test_returns_semantic_match_type(self) -> None:
         """Should return SemanticMatch objects."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -458,6 +462,7 @@ class TestComputeFusedScore:
 class TestFilterIds:
     """Tests for the filter_ids parameter in find_similar_code."""
 
+    @pytest.mark.requires_local_embeddings
     def test_filter_to_specific_ids(self) -> None:
         """Should only return results matching filter_ids."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -490,6 +495,7 @@ class TestFilterIds:
             filtered_ids = {r["id"] for r in filtered_results}
             assert filtered_ids == filter_set
 
+    @pytest.mark.requires_local_embeddings
     def test_filter_ids_empty_set_returns_empty(self) -> None:
         """Empty filter_ids should return empty results."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -507,6 +513,7 @@ class TestFilterIds:
             )
             assert results == []
 
+    @pytest.mark.requires_local_embeddings
     def test_filter_ids_no_matches_returns_empty(self) -> None:
         """Non-matching filter_ids should return empty results."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -543,6 +550,7 @@ class TestGetFusedMatches:
             G.add_edge(source, target, type="calls", resolved=True)
         return G
 
+    @pytest.mark.requires_local_embeddings
     def test_returns_fused_match_objects(self) -> None:
         """Should return FusedMatch objects with all required fields."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -585,6 +593,7 @@ class TestGetFusedMatches:
                 assert hasattr(r, "similarity")
                 assert hasattr(r, "fused_score")
 
+    @pytest.mark.requires_local_embeddings
     def test_closer_and_similar_ranks_higher(self) -> None:
         """Nodes that are both close in graph AND semantically similar should rank higher."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -649,6 +658,7 @@ class TestGetFusedMatches:
                     # Nearby should have higher fused score (close + similar)
                     assert nearby.fused_score >= far.fused_score
 
+    @pytest.mark.requires_local_embeddings
     def test_excludes_target_itself(self) -> None:
         """Should not include the target node in results."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -680,6 +690,7 @@ class TestGetFusedMatches:
             result_ids = {r.id for r in results}
             assert "py:main.py::main" not in result_ids
 
+    @pytest.mark.requires_local_embeddings
     def test_empty_blast_radius_returns_empty(self) -> None:
         """Should return empty list when no nodes in blast radius."""
         with tempfile.TemporaryDirectory() as tmpdir:

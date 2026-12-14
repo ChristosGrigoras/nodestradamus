@@ -161,3 +161,21 @@ def sample_python_dir() -> str:
     """Return path to sample Python fixtures directory."""
     fixtures_dir = Path(__file__).parent / "fixtures" / "sample_python"
     return str(fixtures_dir)
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip local-embedding tests when sentence-transformers is not installed.
+
+    Local embeddings need the optional ``nodestradamus[local]`` extra (it pulls
+    in PyTorch), so a default dev install does not have it.
+    """
+    import importlib.util
+
+    if importlib.util.find_spec("sentence_transformers") is not None:
+        return
+    skip = pytest.mark.skip(
+        reason="needs sentence-transformers: pip install 'nodestradamus[local]'"
+    )
+    for item in items:
+        if "requires_local_embeddings" in item.keywords:
+            item.add_marker(skip)

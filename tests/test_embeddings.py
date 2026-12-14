@@ -163,6 +163,7 @@ class TestComputeEmbeddings:
             assert result["metadata"]["chunks_extracted"] == 0
             assert result["chunks"] == []
 
+    @pytest.mark.requires_local_embeddings
     def test_computes_embeddings_for_python(self) -> None:
         """Test computing embeddings for Python files."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -189,6 +190,7 @@ def farewell(name):
                 assert "file" in chunk
                 assert "type" in chunk
 
+    @pytest.mark.requires_local_embeddings
     def test_caches_embeddings(self) -> None:
         """Test that embeddings are cached (SQLite + FAISS or NPZ fallback)."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -205,6 +207,7 @@ def farewell(name):
             assert has_sqlite, "SQLite database should exist"
             assert has_faiss or has_npz, "FAISS or NPZ cache should exist"
 
+    @pytest.mark.requires_local_embeddings
     def test_skips_node_modules(self) -> None:
         """Test that node_modules is skipped."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -227,6 +230,7 @@ def farewell(name):
         with pytest.raises(ValueError, match="does not exist"):
             compute_embeddings("/nonexistent/path/to/repo")
 
+    @pytest.mark.requires_local_embeddings
     def test_computes_embeddings_for_rust_and_bash(self) -> None:
         """Test that Rust and Bash files produce AST-based chunks."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -260,6 +264,7 @@ main() {
 class TestFindSimilarCode:
     """Tests for find_similar_code function."""
 
+    @pytest.mark.requires_local_embeddings
     def test_find_similar_by_query(self) -> None:
         """Test finding similar code by text query."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -292,6 +297,7 @@ class TestFindSimilarCode:
             auth_result = next((r for r in results if "authenticate" in r["name"]), None)
             assert auth_result is not None
 
+    @pytest.mark.requires_local_embeddings
     def test_find_similar_by_symbol(self) -> None:
         """Test finding similar code by symbol name."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -322,6 +328,7 @@ def calculate_total(items):
             names = [r["name"] for r in results]
             assert "handle_response" in names or "handle_request" in names
 
+    @pytest.mark.requires_local_embeddings
     def test_requires_query_or_file_or_symbol(self) -> None:
         """Test that at least one search parameter is required."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -335,6 +342,7 @@ def calculate_total(items):
 class TestSemanticSearch:
     """Tests for semantic_search function."""
 
+    @pytest.mark.requires_local_embeddings
     def test_search_by_description(self) -> None:
         """Test searching code by natural language description."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -368,6 +376,7 @@ def send_notification(user, message):
 class TestDetectDuplicates:
     """Tests for detect_duplicates function."""
 
+    @pytest.mark.requires_local_embeddings
     def test_finds_similar_functions(self) -> None:
         """Test detection of similar code blocks."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -403,6 +412,7 @@ class TestDetectDuplicates:
                 assert "similarity" in dup
                 assert dup["similarity"] >= 0.8
 
+    @pytest.mark.requires_local_embeddings
     def test_threshold_filters_results(self) -> None:
         """Test that threshold parameter correctly filters duplicates."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -442,6 +452,7 @@ class TestDetectDuplicates:
                 assert dup["similarity"] >= 0.0
                 assert dup["similarity"] <= 1.0
 
+    @pytest.mark.requires_local_embeddings
     def test_max_pairs_limit(self) -> None:
         """Test that max_pairs limits results."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -467,6 +478,7 @@ class TestDetectDuplicates:
 class TestSnippetInResults:
     """Tests for code snippets in search/similar results (H1)."""
 
+    @pytest.mark.requires_local_embeddings
     def test_search_results_include_snippet(self) -> None:
         """H1: Search results should include a snippet field with code preview."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -500,6 +512,7 @@ class TestSnippetInResults:
                 f"Snippet should contain code: {snippet}"
             )
 
+    @pytest.mark.requires_local_embeddings
     def test_similar_results_include_snippet(self) -> None:
         """H1: Similar results should include a snippet field with code preview."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -534,6 +547,7 @@ class TestSnippetInResults:
             snippets_found = [r for r in results if r.get("snippet")]
             assert len(snippets_found) > 0, "At least one result should have a snippet"
 
+    @pytest.mark.requires_local_embeddings
     def test_snippet_fallback_reads_from_disk(self) -> None:
         """H1: When chunk lacks snippet, fallback should read from disk."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -567,6 +581,7 @@ class TestSnippetInResults:
 class TestDuplicatePreview:
     """Tests for preview fields in duplicate detection (H3)."""
 
+    @pytest.mark.requires_local_embeddings
     def test_duplicates_include_preview_fields(self) -> None:
         """H3: Duplicate pairs should include preview_a, preview_b, and preview fields."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -609,6 +624,7 @@ class TestDuplicatePreview:
                 if "preview_a" in dup or "preview_b" in dup:
                     assert "preview" in dup, "Should have combined preview when individual exists"
 
+    @pytest.mark.requires_local_embeddings
     def test_duplicate_preview_contains_code(self) -> None:
         """H3: Preview fields should contain actual code content."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -646,6 +662,7 @@ class TestDuplicatePreview:
 class TestPackageScoping:
     """Tests for package scoping in semantic analysis (H2)."""
 
+    @pytest.mark.requires_local_embeddings
     def test_search_with_package_scoping(self) -> None:
         """H2: Search should be limited to files in the specified package."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -682,6 +699,7 @@ class TestPackageScoping:
                     f"Result file should not be in packages/api: {result['file']}"
                 )
 
+    @pytest.mark.requires_local_embeddings
     def test_similar_with_package_scoping(self) -> None:
         """H2: Similar should be limited to files in the specified package."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -714,6 +732,7 @@ class TestPackageScoping:
                     f"Result should be in libs/alpha: {result['file']}"
                 )
 
+    @pytest.mark.requires_local_embeddings
     def test_duplicates_with_package_scoping(self) -> None:
         """H2: Duplicates detection should be limited to specified package."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -759,6 +778,7 @@ class TestPackageScoping:
                     f"chunk_b should be in pkg1: {dup['chunk_b']['file']}"
                 )
 
+    @pytest.mark.requires_local_embeddings
     def test_package_scoped_cache_is_separate(self) -> None:
         """H2: Package-scoped embeddings use SQLite with scope filtering."""
         with tempfile.TemporaryDirectory() as tmpdir:
